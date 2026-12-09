@@ -1,6 +1,6 @@
 # Jasão
 
-Visualizador de JSON e JSONL para arquivos de qualquer tamanho. Gratuito, somente leitura, em português e inglês (Tauri 2 + Rust). Roda no macOS; Windows e Linux estão previstos, mas ainda não foram compilados nem testados.
+Visualizador de JSON e JSONL para arquivos de qualquer tamanho. Gratuito, somente leitura, em português e inglês (Tauri 2 + Rust). Roda no macOS. Para Windows, o workflow [Build Windows](.github/workflows/windows.yml) gera um instalador `.exe` sem assinatura, ainda não testado em uso. Linux está previsto, mas ainda não foi compilado.
 
 Abrir e navegar é o básico, e nisso ele concorre com os pagos. O que só ele faz é explicar o arquivo: a estrutura que os registros realmente têm, o que mudou entre duas versões e se a mudança quebra quem consome, e o schema pronto (Zod, JSON Schema, TypeScript) já conferido contra cada registro.
 
