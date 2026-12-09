@@ -1,6 +1,6 @@
 # Radar: Jasão × top 5
 
-Placar vivo do Jasão contra o mercado. Atualizado em 24/11/2026, com `main` em 47dc9ee (PRs #6 a #61 mergeados, com duas exceções: #14 fechado sem merge e #36 é issue). A fonte de cada concorrente está em [concorrencia.md](concorrencia.md).
+Placar vivo do Jasão contra o mercado. Atualizado em 08/12/2026, com `main` em 476200d (PRs #6 a #97 mergeados; os números que faltam são issues ou PRs fechados sem merge). A fonte de cada concorrente está em [concorrencia.md](concorrencia.md).
 
 **Premissa: o Jasão é gratuito.** A barra a bater são os pagos (Dadroit, OK JSON Pro), e o adversário de preço são os grátis (JSON Hero, quicktype, Compass). Nenhum deles entrega o pacote completo: gratuito, desktop, arquivo de 10 GB, estrutura, diff e export.
 
@@ -111,14 +111,14 @@ O top 5 fica como está: ele mede o visualizador desktop de JSON, e nenhum dos d
 
 ## Esquecemos algo?
 
-Conferido contra `docs/plano.md`, `docs/decisoes.md`, `docs/concorrencia.md` e o código na `main` (47dc9ee).
+Conferido contra `docs/plano.md`, `docs/decisoes.md`, `docs/concorrencia.md` e o código na `main` (476200d).
 
 | Expectativa | Quem cria | Situação no Jasão |
 |---|---|---|
 | Abrir de stdin (`cat x \| jasao`) | jless, fx, jq, lnav | ✅ #55: `-` lê stdin em todo subcomando do CLI e no app (1ª instância), gravando num temporário 0600 apagado ao sair (`decisoes.md`, "stdin por temporário") |
 | Abrir de URL / colar cURL | OK JSON, Dadroit, JSON Crack, lnav | ✅ #57: CLI aceita URL/cURL no lugar do arquivo, app tem "Abrir URL…" (decisões em `decisoes.md`, "Abrir de URL e colar cURL") |
 | S3 e remoto (SSH) | DuckDB, lnav | ❌ não aparece em nenhum doc nem mockup |
-| Assinatura e notarização do Mac | (pré-requisito de distribuir) | ❌ nenhuma menção em docs nem config; sem isso o Gatekeeper barra o download gratuito |
+| Assinatura e notarização do Mac | (pré-requisito de distribuir) | ❌ segue sem assinatura nem notarização em `app/src-tauri/tauri.conf.json` e nos workflows; sem isso o Gatekeeper barra o download gratuito. O instalador Windows (#83) também sai sem assinatura |
 | Atualização automática | OK JSON (App Store) | ❌ nenhuma decisão em `decisoes.md`/`plano.md` |
 | Agrupar e contar por campo, histograma | Datasette, Tad, VisiData, Datadog | ◐ contagem por valor ("Mais comuns") e faixas de número com barras no modo Estrutura (#43); clicar num valor ou faixa filtra a Tabela (#56, #61). Falta gráfico de datas no tempo |
 | SQL sobre o arquivo | DuckDB, Datasette, lnav | ❌ fora do plano; `concorrencia.md` cita DuckDB como "faça você mesmo" |
@@ -178,3 +178,4 @@ Fora de propósito, registrados para não voltar: plugins, compartilhar por link
 - 24/11/2026 (fim do dia): mergeados #42 (interface do diff estrutural e diff de valores), #43 (avisos, estatísticas por campo e registros que fogem), #47 (jq ao vivo, filtros salvos, exportar JSONL/CSV) e #49 (filtrar a Tabela por variante ou caminho). Diff passa a ✅ e o Jasão fecha 26 de 26 pontos; o eixo do diff segue sem nenhum concorrente. Gap 1 continua o benchmark público contra o Dadroit. Em PR: máscara de segredos (#50), linha do tempo de pasta (#51) e laudo ao abrir (#52).
 - 24/11/2026 (rodada ampliada): mergeados #52 (laudo ao abrir, no painel e em `jasao laudo`, e5fc31c), #50 (máscara de segredos e anonimização, 04ae58b) e o radar anterior #48 (a9ab115). Placar declarado eixo a eixo (13 eixos, 0 a 2) para ser recontável; segue 26 de 26. Diff passa a dizer só "estrutural" no diferencial: diff de valores já existe em jd, jsondiffpatch e Graphtage. Varredura fora do top 5 (19 ferramentas, só páginas oficiais): o que mais falta é abrir de stdin e URL, notarização do Mac e filtrar clicando na contagem por campo. Preço do OK JSON corrigido para US$ 24,99 único; o do Dadroit fica não confirmado.
 - 24/11/2026 (noite, 2): mergeados #54 (salvar como), #55 (stdin), #56 e #61 (facetas clicáveis filtram a Tabela), #57 (abrir de URL e colar cURL, só por ação explícita), #58 (licença MIT), #60 (fuzz) e o README #59. Placar segue 26 de 26: nenhum dos 13 eixos muda. Fora do placar, saem da lista de "faz e o Jasão não" o abrir de URL/cURL (OK JSON) e a importação por URL com autenticação (Dadroit, via `-H`/`-u` do cURL). Das fatias sugeridas, 1, 3 e 4 estão feitas; a próxima de maior impacto é a notarização do Mac, que depende da conta Apple.
+- 08/12/2026: mergeados as revisões #63 (código morto), #64 (bugs) e #66 (desempenho); acabamento visual #68, #70, #79 e #80 (toolbar unificada, inspetor do laudo, status bar, ícone); menu nativo em PT/EN (#77); instalador Windows NSIS gerado no Actions (#83, run de 25/11 verde em aff0ed7, ainda sem teste de uso no Windows e sem assinatura); correções do núcleo #84, #85, #87, #90 e #95 (inclui mapa de cópia privada, sem SIGBUS ao truncar o original); motivos de falha de schema em PT/EN (#86, #91, #94); CI em runners do GitHub e histórico reescrito com shas novos nos docs (#97). O repositório agora é público. Placar segue 26 de 26: nenhum dos 13 eixos muda. A fatia de maior impacto continua a notarização do Mac.
