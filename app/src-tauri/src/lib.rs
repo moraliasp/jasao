@@ -3903,7 +3903,10 @@ mod testes {
             let a = std::iter::from_fn(|| rx.recv_timeout(std::time::Duration::from_secs(5)).ok())
                 .find(|a| a["fim"] == true)
                 .expect("consulta não terminou");
-            assert_eq!(vaza(&a), None);
+            // O caminho do temporário tem sufixo aleatório em hex e pode conter "4821" por acaso.
+            let mut sem_caminho = a.clone();
+            sem_caminho.as_object_mut().unwrap().remove("arquivo");
+            assert_eq!(vaza(&sem_caminho), None);
             let origem = Path::new(a["arquivo"].as_str().unwrap());
             let saida = std::fs::read_to_string(origem).unwrap();
             assert_eq!(vaza(&json!(saida)), None);
