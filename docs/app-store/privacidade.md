@@ -1,6 +1,6 @@
 # Política de privacidade do Jasão
 
-Última atualização: <DATA DE PUBLICAÇÃO>
+Última atualização: 31 de dezembro de 2026
 
 O Jasão é um visualizador de arquivos JSON e JSONL publicado pela Moralia.
 
@@ -13,4 +13,4 @@ conta, telemetria, análise de uso, anúncios nem rastreamento.
 - A rede só é usada quando você escolhe "Abrir URL…": o app baixa aquele endereço, com os
   cabeçalhos que você informou, para um cache temporário apagado ao fechar.
 
-Dúvidas: <E-MAIL OU URL DE CONTATO DA MORALIA>.
+Dúvidas: https://github.com/moraliasp/jasao/issues.
