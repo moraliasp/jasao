@@ -17,19 +17,18 @@ O que o repo já tem e o que só o titular da conta Apple (equipe `Z5N3LZ72M6`, 
 
 O build normal (Developer ID, fora da loja) não muda: a config da loja só entra no `app-store.sh`.
 
-## Decisões pendentes
+## Decisões (31/12/2026, Eduardo)
 
-1. **Criptografia na exportação.** O app usa TLS padrão (rustls/ring) só para baixar a URL que o
-   usuário pede. Isso costuma se enquadrar na isenção de HTTPS, e por isso o `Info.plist` declara
-   `ITSAppUsesNonExemptEncryption = false`. Confirmar com o jurídico antes do envio.
-2. **Versão.** O app está em `0.0.1`. A App Store aceita, mas o lançamento costuma sair como
-   `1.0.0` (`version` em `Cargo.toml`, `tauri.conf.json` e `app/package.json`). Cada envio
-   precisa de um número de build maior que o anterior.
-3. **Nome.** Conferir no App Store Connect se "Jasão" está livre. Se não estiver, usar outro nome
-   na loja (ex.: "Jasão: JSON Viewer") e manter o do app.
-4. **Intel.** O script gera binário universal (arm64 + x86_64), o que dobra o tamanho do binário.
-   Para só Apple Silicon, troque `universal-apple-darwin` por `aarch64-apple-darwin` no script;
-   Macs Intel deixam de instalar.
+1. **Criptografia na exportação:** isenta. O app usa só TLS padrão (rustls/ring) para baixar a URL
+   que o usuário pede; o `Info.plist` declara `ITSAppUsesNonExemptEncryption = false`, validado
+   com o jurídico.
+2. **Versão:** `1.0.0` (`Cargo.toml`, `tauri.conf.json`, `app/package.json`). Cada envio precisa
+   de um número de build maior que o anterior.
+3. **Nome:** conferir no App Store Connect, ao criar o app, se "Jasão" está livre. Se não estiver,
+   usar outro nome na loja (ex.: "Jasão: JSON Viewer") e manter o do app.
+4. **Arquitetura:** universal (arm64 + x86_64), como o script já gera.
+5. **Contato e política:** issues do GitHub; política em
+   `https://github.com/moraliasp/jasao/blob/main/docs/app-store/privacidade.md`.
 
 ## Passos manuais (conta Apple)
 

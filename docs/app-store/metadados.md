@@ -11,7 +11,7 @@ Rascunho para o App Store Connect. Revisar antes de enviar. Limites da Apple ent
 | Classificação etária | 4+ (sem conteúdo gerado por usuário nem web aberta) | 4+ |
 | URL de suporte | https://github.com/moraliasp/jasao/issues | idem |
 | URL de marketing | https://github.com/moraliasp/jasao | idem |
-| URL da política de privacidade | publicar `privacidade.md` (ex.: GitHub Pages) e colar a URL | idem |
+| URL da política de privacidade | https://github.com/moraliasp/jasao/blob/main/docs/app-store/privacidade.md | idem |
 | Copyright | © 2026 Moralia | © 2026 Moralia |
 
 ## Texto promocional (170)

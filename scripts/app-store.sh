@@ -49,5 +49,12 @@ codesign --verify --strict --deep "$app"
 codesign -d --entitlements - "$app" 2>/dev/null | grep -q app-sandbox
 
 mkdir -p "$saida"
-xcrun productbuild --sign "$PKG_ID" --component "$app" /Applications "$saida/Jasão.pkg"
+# shortcut: o productbuild (InstallCmds-883) grava payload vazio quando o caminho do componente
+# tem "ã" composto (NFC), que é como o tauri nomeia o bundle. Com o nome decomposto (NFD) sai inteiro.
+palco=$(mktemp -d)
+trap 'rm -rf "$palco"' EXIT
+ditto "$app" "$palco/$(printf 'Jasa\xcc\x83o.app')"
+xcrun productbuild --sign "$PKG_ID" --component "$palco"/*.app /Applications "$saida/Jasão.pkg"
+# Confere que o pacote leva o app (o vazio tem ~14 KB).
+[ "$(stat -f %z "$saida/Jasão.pkg")" -gt 1000000 ] || { echo "pacote sem o app" >&2; exit 1; }
 echo "pronto: $saida/Jasão.pkg (envie pelo Transporter ou: xcrun altool --upload-app -t macos -f …)" >&2
