@@ -169,3 +169,60 @@ na 2ª).
 ## Anotado para as outras frentes (não mexido)
 
 - Nenhum bug ou código morto relevante visto nos caminhos medidos.
+
+# Revisão de tamanho e CPU (31/12/2026)
+
+Máquina: a mesma Apple M5 Pro (18 núcleos), compartilhada, com carga de 4 a 38 durante as medidas.
+Amostra: JSONL sintético de 200 MB, com 1.401.051 registros de 6 campos (um objeto aninhado).
+Comparação **intercalada**: os binários se alternam a cada comando, e o valor é a mediana de 7
+rodadas. A base é `v0`, com as dependências do PR #104 e o perfil antigo.
+
+## Consulta jq: contador do teto de memória em lote por thread (aplicado)
+
+- **Sintoma:** `jasao jq 'empty'` levava 4,8 s de relógio e 78 s de CPU (16 threads ocupadas) no
+  arquivo de 200 MB. O filtro quase não pesa: `.id` e `empty` custam o mesmo.
+- **Causa:** o `Contador` (`core/src/memoria.rs`) só conta com teto, e o teto é ligado justamente
+  no processo da consulta (CLI e filho do app). Cada alocação ou liberação do parser do jaq fazia
+  `fetch_add` ou um laço de CAS no mesmo `AtomicUsize`, a partir de 16+ threads. No perfil, os
+  pontos mais quentes eram atômicos, malloc e drop.
+- **Mudança:** cada thread pega um lote de 256 KiB do contador global e gasta localmente
+  (`thread_local` `const`, sem `Drop`, que não aloca). O que é liberado volta ao global quando
+  passa de 2 lotes. O teto fica frouxo em até 512 KiB por thread, com teto de 4 GiB.
+- **Medido:**
+
+| | antes | depois |
+|---|---|---|
+| `jq 'empty'` (relógio / CPU) | 4,8 s / 78 s | 0,5–1,1 s / 3,8–4,6 s |
+| `jq 'select(.nivel=="erro")\|.id'` (mediana de 7) | 6,90 s | 0,69 s |
+
+  A saída é idêntica (md5) em 3 filtros, e `[range(1e9)]|length` com `--max-memoria-mb 200`
+  continua sendo cortado pelo teto.
+
+## Binário: dependências em `opt-level = "s"` (aplicado)
+
+`cargo bloat` do app (`.text` de 13 MiB): std 2,6 MiB, jsonschema 2,1 MiB, tauri 1,2 MiB,
+tokio 0,9 MiB, app 0,9 MiB, núcleo 0,5 MiB.
+
+| Variante | app | CLI |
+|---|---|---|
+| v0: tudo em `-O3` | 17,13 MB | 11,68 MB |
+| v1: dependências em `"s"`, workspace em `-O3` | 15,20 MB (−11%) | 10,03 MB |
+| v2: v1, com 17 dependências quentes (memchr, regex, sonic-rs, serde_json, jsonschema, jaq…) de volta em `-O3` | 16,01 MB (−6,5%) | 10,75 MB |
+| final: v1 + contador em lote | 15,35 MB (−10%) | 10,06 MB |
+
+Tempo (mediana de 7, intercalado), v0 → final: inferir 0,376 → 0,366 s; busca literal 0,296 →
+0,288 s; regex 0,293 → 0,288 s; exportar Schema 0,443 → 0,449 s; janela 0,261 → 0,261 s; validar
+0,523 → 0,524 s; diff 0,722 → 0,722 s. Tudo dentro do ruído. A v2 não foi mais rápida que a v1,
+então ficou a v1.
+
+## App aberto (200 MB, processo do app, sem o WebContent)
+
+Base de 31/12: 33 MB de footprint e 2,4 s de CPU para abrir; parado, 0 s de CPU em 10 s. Não
+mexido: o heap do app já é pequeno, e o RSS (310 MB) é o arquivo mapeado.
+
+## Descartados
+
+- **`panic = "abort"`:** hoje um panic numa thread derruba só aquela thread. Com abort, derruba o
+  app inteiro. O ganho de tamanho não paga o risco.
+- **aws-lc-rs:** o ureq 3.6 passou a ligá-lo por padrão, com mais binário e cmake na compilação.
+  O TLS segue no ring (PR #104).
