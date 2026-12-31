@@ -17,6 +17,12 @@ codegen-units = 1
 lto = true
 strip = true
 
+# Dependências otimizadas para tamanho; o código do workspace (núcleo, CLI, app) segue em -O3.
+# Medido em 31/12/2026: app −11% (17,1 → 15,2 MB) sem diferença de tempo fora do ruído no
+# inferir, buscar, exportar, validar, diff e jq (docs/revisao/performance.md).
+[profile.release.package."*"]
+opt-level = "s"
+
 # O benchmark mede o código como sai em release.
 [profile.bench]
 debug = false

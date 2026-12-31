@@ -31,21 +31,65 @@ fn contando() -> bool {
     TETO.load(Relaxed) != usize::MAX
 }
 
+/// Bytes que cada thread pega do `USADO` de uma vez. Com 16+ threads do jq alocando valores,
+/// um `fetch_add` por alocação disputava a mesma linha de cache; com o lote, a thread só toca o
+/// atômico a cada `LOTE` bytes. O teto fica frouxo em até 2 × `LOTE` por thread (MB num teto de GB).
+const LOTE: usize = 256 << 10;
+
+thread_local! {
+    /// Bytes já somados ao `USADO` e ainda não usados por esta thread. `const` e sem `Drop`:
+    /// não aloca nem registra destrutor, então dá para usar de dentro do alocador.
+    static CREDITO: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
+}
+
 /// Devolve `n` bytes ao contador sem passar de zero: o que foi alocado antes de `limitar` e
 /// liberado depois não foi somado.
-fn liberar(n: usize) {
+fn devolver(n: usize) {
     let _ = USADO.try_update(Relaxed, Relaxed, |u| Some(u.saturating_sub(n)));
+}
+
+/// Libera `n` bytes no crédito da thread; o que passa de 2 × `LOTE` volta ao `USADO`.
+fn liberar(n: usize) {
+    let sobra = CREDITO.try_with(|c| {
+        let total = c.get().saturating_add(n);
+        let sobra = total.saturating_sub(2 * LOTE);
+        c.set(total - sobra);
+        sobra
+    });
+    match sobra {
+        Ok(0) => {}
+        Ok(s) => devolver(s),
+        // Thread encerrando: direto no atômico.
+        Err(_) => devolver(n),
+    }
 }
 
 fn reservar(n: usize) -> bool {
     if !contando() {
         return true;
     }
-    let antes = USADO.fetch_add(n, Relaxed);
-    if antes.saturating_add(n) <= TETO.load(Relaxed) {
+    let pago = CREDITO.try_with(|c| match c.get().checked_sub(n) {
+        Some(resto) => {
+            c.set(resto);
+            true
+        }
+        None => false,
+    });
+    if pago == Ok(true) {
         return true;
     }
-    USADO.fetch_sub(n, Relaxed);
+    // Sem crédito: pega `n` mais um lote de uma vez (ou só `n`, se a thread está encerrando).
+    let pedido = if pago.is_ok() {
+        n.saturating_add(LOTE)
+    } else {
+        n
+    };
+    let antes = USADO.fetch_add(pedido, Relaxed);
+    if antes.saturating_add(pedido) <= TETO.load(Relaxed) {
+        let _ = CREDITO.try_with(|c| c.set(c.get() + (pedido - n)));
+        return true;
+    }
+    USADO.fetch_sub(pedido, Relaxed);
     if !AVISOU.swap(true, Relaxed) {
         avisar();
     }
@@ -133,8 +177,10 @@ mod testes {
         assert_eq!(USADO.load(Relaxed), 0, "sem teto não se conta");
         limitar(1 << 20);
         let q = unsafe { Contador.alloc(Layout::from_size_align(100, 8).unwrap()) };
-        assert_eq!(USADO.load(Relaxed), 100);
+        assert_eq!(USADO.load(Relaxed), 100 + LOTE, "pega um lote de crédito");
         unsafe { Contador.dealloc(p, l) };
+        // O crédito passa de 2 × LOTE só com liberações grandes; libera direto e confere o piso.
+        devolver(usize::MAX);
         // Com `fetch_sub` sem saturar, daria a volta e toda alocação seguinte seria recusada.
         assert_eq!(USADO.load(Relaxed), 0);
         let r = unsafe { Contador.alloc(Layout::from_size_align(100, 8).unwrap()) };
