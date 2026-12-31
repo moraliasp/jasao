@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<!-- Mac App Store: sandbox obrigatório. -->
+	<key>com.apple.security.app-sandbox</key>
+	<true/>
+	<!-- Abrir pelo diálogo, soltar na janela e "Salvar como" (export, resultado do jq). -->
+	<key>com.apple.security.files.user-selected.read-write</key>
+	<true/>
+	<!-- Marcas dos recentes: reabrir depois de reiniciar (app/src-tauri/src/recentes.rs). -->
+	<key>com.apple.security.files.bookmarks.app-scope</key>
+	<true/>
+	<!-- Abrir por URL / cURL colado (core/src/url.rs). Nada mais sai da máquina. -->
+	<key>com.apple.security.network.client</key>
+	<true/>
+	<key>com.apple.application-identifier</key>
+	<string>Z5N3LZ72M6.br.com.moralia.jasao</string>
+	<key>com.apple.developer.team-identifier</key>
+	<string>Z5N3LZ72M6</string>
+</dict>
+</plist>

@@ -630,7 +630,17 @@ fn autorizado<R: Runtime>(app: &AppHandle<R>, caminho: &str) -> Result<String, S
         return Ok(caminho.to_owned());
     }
     let negado = || NEGADO.to_owned();
-    let c = std::fs::canonicalize(caminho).map_err(|_| negado())?;
+    // No sandbox, recente de outra execução só resolve depois de reaberto pela marca.
+    let c = std::fs::canonicalize(caminho)
+        .or_else(|e| {
+            let marca = com_recentes(app, |a| recentes::acessar(a, caminho)) == Some(true);
+            if marca {
+                std::fs::canonicalize(caminho)
+            } else {
+                Err(e)
+            }
+        })
+        .map_err(|_| negado())?;
     let recente = || {
         com_recentes(app, recentes::ler)
             .unwrap_or_default()
@@ -696,7 +706,11 @@ fn limpar_recentes<R: Runtime>(app: AppHandle<R>) -> Result<(), String> {
 #[tauri::command]
 fn recente_ausente<R: Runtime>(caminho: String, app: AppHandle<R>) -> Result<bool, String> {
     let lista = com_recentes(&app, recentes::ler).unwrap_or_default();
-    if !lista.contains(&caminho) || Path::new(&caminho).exists() {
+    let existe = || Path::new(&caminho).exists();
+    if !lista.contains(&caminho)
+        || existe()
+        || com_recentes(&app, |a| recentes::acessar(a, &caminho)) == Some(true) && existe()
+    {
         return Ok(false);
     }
     com_recentes(&app, |a| recentes::remover(a, &caminho))
@@ -3889,7 +3903,10 @@ mod testes {
             let a = std::iter::from_fn(|| rx.recv_timeout(std::time::Duration::from_secs(5)).ok())
                 .find(|a| a["fim"] == true)
                 .expect("consulta não terminou");
-            assert_eq!(vaza(&a), None);
+            // O caminho do temporário tem sufixo aleatório em hex e pode conter "4821" por acaso.
+            let mut sem_caminho = a.clone();
+            sem_caminho.as_object_mut().unwrap().remove("arquivo");
+            assert_eq!(vaza(&sem_caminho), None);
             let origem = Path::new(a["arquivo"].as_str().unwrap());
             let saida = std::fs::read_to_string(origem).unwrap();
             assert_eq!(vaza(&json!(saida)), None);
