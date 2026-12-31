@@ -47,7 +47,7 @@ Legenda: ✅ faz · ◐ parcial · ❌ não faz · ? não confirmado
 
 **3. JSON Hero + @jsonhero/schema-infer** [3][4][6]
 - *Faz melhor:* é web e open source, e a lib já entrega 2020-12 com formatos e `anyOf` [4].
-- *Falta:* não lê JSONL **(não confirmado)**, não conta presença, não faz diff nem Zod. A manutenção parece baixa (último push visto em 2024 [6]).
+- *Falta:* não lê JSONL **(não confirmado)**, não conta presença, não faz diff nem Zod. A manutenção parece baixa (último commit em 17/07/2025 [66]).
 - *Risco:* a lib é reaproveitável por qualquer concorrente.
 
 **4. DuckDB** [30][31]
