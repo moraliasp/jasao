@@ -86,13 +86,13 @@ Placar do radar ([docs/radar.md](docs/radar.md)), conforme a última rodada regi
 | Tabela por coluna | ✅ | ? | ✅ | ❌ | — | ✅ |
 | Copiar caminho | ✅ | ✅ | ✅ | ✅ | — | — |
 | Consulta | ✅ jq | ◐ JSONPath | ✅ | ❌ | — | ✅ Mongo |
-| Valores inteligentes | ✅ | ? | ? | ✅ | — | — |
+| Valores inteligentes | ✅ | ? | ✅ | ✅ | — | — |
 | Estrutura e presença por campo | ✅ | ❌ | ❌ | ◐ | ◐ | ✅ só no Mongo |
 | União discriminada | ✅ | ❌ | ❌ | ◐ | ◐ | ❌ |
 | Diff quebra × compatível | ✅ | ❌ | ❌ | ❌ | ❌ | ❌ |
 | Zod + Schema validados no arquivo | ✅ | ❌ | ❌ | ◐ só Schema | ◐ sem validar | ◐ só Schema |
-| Preço | grátis | pago, valor não confirmado | US$ 24,99 pagamento único | grátis | grátis | grátis |
-| **Pontos (de 26)** | **26** | **9** | **12** | **13** | **5** | **12** |
+| Preço | grátis | US$ 98 ou US$ 198 por ano; grátis só não comercial, até 50 MB | US$ 24,99 pagamento único | grátis | grátis | grátis |
+| **Pontos (de 26)** | **26** | **10** | **14** | **13** | **5** | **12** |
 
 ✅ tem · ◐ parcial · ❌ não tem · — fora da proposta · ? não confirmado
 

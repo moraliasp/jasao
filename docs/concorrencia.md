@@ -16,9 +16,9 @@ Legenda: ✅ faz · ◐ parcial · ❌ não faz · ? não confirmado
 
 | Ferramenta | O que é | Plataforma | Preço / licença | Manutenção | (a) estrutura c/ presença + evidência | (b) JSONL multi-formato / união discriminada | (c) diff estrutural breaking × compatível | (d) Zod + JSON Schema validados no arquivo |
 |---|---|---|---|---|---|---|---|---|
-| **quicktype** [12][13][14] | gera tipos e schema a partir de amostras | CLI, web, VS Code | open source (Apache-2.0 **(não confirmado)**) | ativa: v26.0.0 [14] | ◐ infere opcional/nullable, mas não mostra contagem | ◐ infere uniões; o FAQ recomenda várias amostras [13]; discriminador **(não confirmado)** | ❌ | ◐ tem alvos `typescript-zod` e `schema` [12]; não valida contra o arquivo |
+| **quicktype** [12][13][14] | gera tipos e schema a partir de amostras | CLI, web, VS Code | open source (Apache-2.0) | ativa: v27.0.0, 26/12/2026 [63] | ◐ infere opcional/nullable, mas não mostra contagem | ◐ infere uniões; o FAQ recomenda várias amostras [13]; desde a v27 lê JSON Lines e preserva união discriminada vinda de JSON Schema, OpenAPI ou TypeScript; de amostras JSON, **(não confirmado)** [63] | ❌ | ◐ tem alvos `typescript-zod` e `schema` [12]; não valida contra o arquivo |
 | **MongoDB Compass – Schema** [10][11] | análise de schema de coleção | desktop | gratuito | ativa (doc atual) | ✅ % de tipo e presença por campo; só Mongo | ◐ mostra o mix de tipos; não agrupa por discriminador | ❌ | ◐ exporta JSON Schema [11]; sem Zod |
-| **JSON Hero + @jsonhero/schema-infer** [3][4][5] | viewer web + lib de inferência | web, VS Code | open source | lib v0.1.5; último push do repo visto em 08/2024 [6] **(data exata não confirmada)** | ◐ required/optional, formatos (date, uri, email, uuid, ip) [4]; sem contagem | ◐ `anyOf` para tipos conflitantes [4]; sem JSONL **(não confirmado)** | ❌ | ◐ 2020-12 [4]; sem Zod |
+| **JSON Hero + @jsonhero/schema-infer** [3][4][5] | viewer web + lib de inferência | web, VS Code | open source | lib v0.1.5; último commit do site em 17/07/2025 [66] | ◐ required/optional, formatos (date, uri, email, uuid, ip) [4]; sem contagem | ◐ `anyOf` para tipos conflitantes [4]; sem JSONL **(não confirmado)** | ❌ | ◐ 2020-12 [4]; sem Zod |
 | **JSON Crack / ToDiagram** [15][16][17] | visualização em grafo | web, VS Code | README cita AGPLv3, outras fontes GPL-3.0 (**conflito**); ToDiagram pago ($9/usuário/mês segundo G2 **(não confirmado no site oficial)**) [18] | atividade em 2026 **(não confirmada)** | ❌ | ❌ | ❌ | ◐ gera TS/Go/Kotlin/Rust + JSON Schema; ToDiagram valida draft 7 [17] |
 | **DuckDB `read_json`** [30][31] | SQL sobre JSON/NDJSON | CLI, libs | MIT **(não confirmado nesta pesquisa)** | ativa | ◐ amostra 20.480 registros por padrão, `-1` lê tudo [30]; sem presença por campo | ◐ `union_by_name`; STRUCT→MAP por limiar (equivale à detecção de mapa) [30] | ❌ | ❌ |
 | **Hackolade** [32] | modelagem de dados | desktop | comercial | ativa **(não confirmado)** | ◐ engenharia reversa de JSON/NDJSON, data ISO 8601 [32] | ◐ polimorfismo (tipo simples × subdocumento) [32] | ? | ◐ exporta JSON Schema **(não confirmado)** |
@@ -26,8 +26,8 @@ Legenda: ✅ faz · ◐ parcial · ❌ não faz · ? não confirmado
 | **GenSON / Skinfer / json-schema-inferrer** [34][35][36] | merge de schemas de várias amostras | Python / Java | open source (json-schema-inferrer Apache-2.0) | GenSON v1.4.0; Skinfer parado (último commit 2016) [35]; inferrer último push 01/2024 [36] | ◐ | ◐ Skinfer tem `--jsonlines` (draft-04) [35] | ❌ | ◐ só JSON Schema |
 | **jd / jsondiffpatch / Graphtage / json-diff** [19][20][21][22][23] | diff de valores | CLI / lib | MIT, LGPL etc. | jd e jsondiffpatch ativos; json-diff pouco mantido | ❌ | ❌ | ◐ diff estrutural de **valores**, sem classificação breaking | ❌ |
 | **oasdiff / json-schema-diff (Sentry) / json-schema-diff-validator / buf breaking** [25][26][27][28][29] | breaking change entre schemas | CLI | open source | oasdiff ativo; Sentry em WIP | ❌ | ❌ | ◐ classifica breaking, mas **exige schema existente** (OpenAPI, draft-07, proto) | ❌ |
-| **OK JSON** [7][62] | viewer macOS | macOS | US$ 24,99 pagamento único, com teste grátis [62] (era Pro $17,99 em 21/11/2026) | versão vista na App Store em 24/11/2026 [7] | ❌ | ◐ abre JSONL; não infere | ❌ | ❌ |
-| **Dadroit** [8][37] | viewer de arquivos grandes | desktop + web | pago; valor **não confirmado**: `https://dadroit.com/pricing` dá 404 em 24/11/2026; o $98/ano antes citado vinha de terceiro [37] | ? | ❌ | JSONL **(não confirmado)** | ❌ | ❌ |
+| **OK JSON** [7][62] | viewer macOS | macOS | US$ 24,99 pagamento único, com teste grátis [62] (era Pro $17,99 em 21/11/2026) | ativa: 3.2, 29/12/2026 [65] | ❌ | ◐ abre JSONL; não infere | ❌ | ❌ |
+| **Dadroit** [8][37] | viewer de arquivos grandes | desktop + web | US$ 98/ano (até 2 GB) ou US$ 198/ano (até 1 TB); grátis só não comercial, até 50 MB [64] | ativa: 3.4.0, 03/10/2026 [67] | ❌ | ◐ abre JSONL [68]; não infere | ❌ | ❌ |
 | **jless / fx** [38][39] | viewer TUI | terminal | open source | jless v0.9.0 (data não confirmada); fx v36 com streaming | ❌ | ◐ fx faz streaming | ❌ | ❌ |
 | **Firefox JSON viewer** [9][40] | viewer do navegador | browser | grátis | ativo; JSONL desde o Fx 155 [40] | ❌ | ◐ cada linha vira um nó; erro por linha [40] | ❌ | ❌ |
 | **VisiData / lnav / Miller** [41][42][43] | exploração tabular de logs | terminal | open source | ativos | ◐ Miller tem verbo `summary` (saída **não confirmada**) | ◐ leem JSONL | ❌ | ❌ |
@@ -36,7 +36,7 @@ Legenda: ✅ faz · ◐ parcial · ❌ não faz · ? não confirmado
 ## 3. Concorrentes mais próximos
 
 **1. quicktype** [12][13][14]
-- *Faz melhor:* projeto maduro e muito ativo (v26), gera tipos para dezenas de linguagens e já tem saída Zod e JSON Schema.
+- *Faz melhor:* projeto maduro e muito ativo (v27), gera tipos para dezenas de linguagens e já tem saída Zod e JSON Schema.
 - *Falta:* não mostra presença nem evidência por caminho, não faz diff entre versões, não valida o schema gerado contra a entrada e não é um app de inspeção.
 - *Risco:* é o candidato natural a cobrir o pilar (d) "de graça". Se ganhar estatísticas de presença, encosta no pilar (a).
 
@@ -47,7 +47,7 @@ Legenda: ✅ faz · ◐ parcial · ❌ não faz · ? não confirmado
 
 **3. JSON Hero + @jsonhero/schema-infer** [3][4][6]
 - *Faz melhor:* é web e open source, e a lib já entrega 2020-12 com formatos e `anyOf` [4].
-- *Falta:* não lê JSONL **(não confirmado)**, não conta presença, não faz diff nem Zod. A manutenção parece baixa (último push visto em 2024 [6]).
+- *Falta:* não lê JSONL **(não confirmado)**, não conta presença, não faz diff nem Zod. A manutenção parece baixa (último commit em 17/07/2025 [66]).
 - *Risco:* a lib é reaproveitável por qualquer concorrente.
 
 **4. DuckDB** [30][31]
@@ -71,7 +71,7 @@ Legenda: ✅ faz · ◐ parcial · ❌ não faz · ? não confirmado
 - **App desktop local e read-only, em pt-BR:** bom para dados sensíveis (LGPD), mas não é uma barreira técnica.
 
 **Riscos**
-- **quicktype** pode ganhar estatísticas de presença ou discriminadores; ele já tem o motor de uniões [12][13].
+- **quicktype** pode ganhar estatísticas de presença; ele já tem o motor de uniões [12][13] e, desde a v27, lê JSON Lines e preserva discriminador vindo de schema [63].
 - **Firefox, JSON Hero e JSON Crack** já leem JSONL ou podem passar a ler [40], o que erode o "abrir JSONL bonito".
 - **DuckDB + SQL** como alternativa "faça você mesmo" para quem é técnico [30].
 - **Zod 4** gera JSON Schema 2020-12 nativamente com `z.toJSONSchema()` [47], então o export Schema vira commodity. O valor está na *inferência*, não na serialização.
@@ -114,10 +114,9 @@ Descartado: **Raio-J / JSON X-Ray**, porque existe o J-RAY, um visualizador JSON
 
 ## 7. O que ficou não confirmado
 
-- Preço e suporte a JSONL do Dadroit.
 - Licença (AGPL × GPL) e atividade em 2026 do JSON Crack; preço do ToDiagram.
-- Data exata do último commit do JSON Hero e se ele lê JSONL.
-- Licença do quicktype; se ele detecta discriminador.
+- Se o JSON Hero lê JSONL.
+- Se o quicktype detecta discriminador a partir de amostras JSON.
 - Data do jless v0.9.0; saída do `summary` do Miller; preço e atividade do Hackolade.
 - Recursos JSON do VS Code e do JetBrains, e o jq: não pesquisados.
 - Existência de registro "DR. J" no USPTO/INPI; disponibilidade das 3 alternativas em INPI, USPTO, domínios e lojas.
@@ -185,6 +184,12 @@ Descartado: **Raio-J / JSON X-Ray**, porque existe o J-RAY, um visualizador JSON
 59. Busca "jsonda" sem resultado exato (busca web em 21/11/2026; sem URL de resultado positivo)
 60. npm laud – https://pkgstats.com/pkg:laud
 61. J-RAY – https://github.com/MauryDevIta/J-Ray
-62. OK JSON, site oficial (preço conferido em 24/11/2026) – https://okjson.app
+62. OK JSON, site oficial (preço conferido em 31/12/2026) – https://okjson.app
+63. quicktype v27.0.0 – https://github.com/glideapps/quicktype/releases/tag/v27.0.0
+64. Dadroit, preço oficial (31/12/2026) – https://dadroit.com/buy-licence/
+65. OK JSON, versão e data pela API da App Store – https://itunes.apple.com/lookup?id=1576121509
+66. JSON Hero, repositório – https://github.com/triggerdotdev/jsonhero-web
+67. Dadroit, release notes – https://dadroit.com/release-notes/
+68. Dadroit, site oficial (JSON-Lines e ndjson) – https://dadroit.com/
 
 Outras fontes consultadas: a2z.tools inferrer (existência só parcialmente confirmada) – https://a2z.tools/json-schema-inferrer · jddf-infer – https://docs.rs/crate/jddf-infer/0.1.0 · datamodel-code-generator – https://pydantic.dev/docs/validation/latest/integrations/dev-tools/datamodel_code_generator/ · Transform Tool VS Code – https://dev.to/osonwa/convert-api-json-responses-to-typescript-types-and-zod-schemas-in-vscode-3d3p

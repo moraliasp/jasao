@@ -1,6 +1,6 @@
 # Radar: Jasão × top 5
 
-Placar vivo do Jasão contra o mercado. Atualizado em 08/12/2026, com `main` em 476200d (PRs #6 a #97 mergeados; os números que faltam são issues ou PRs fechados sem merge). A fonte de cada concorrente está em [concorrencia.md](concorrencia.md).
+Placar vivo do Jasão contra o mercado. Atualizado em 31/12/2026, com `main` em 104305c (PRs #6 a #102 mergeados; os números que faltam são issues ou PRs fechados sem merge). A fonte de cada concorrente está em [concorrencia.md](concorrencia.md).
 
 **Premissa: o Jasão é gratuito.** A barra a bater são os pagos (Dadroit, OK JSON Pro), e o adversário de preço são os grátis (JSON Hero, quicktype, Compass). Nenhum deles entrega o pacote completo: gratuito, desktop, arquivo de 10 GB, estrutura, diff e export.
 
@@ -8,8 +8,8 @@ Placar vivo do Jasão contra o mercado. Atualizado em 08/12/2026, com `main` em 
 
 | # | Concorrente | Preço | Padrão que ele define |
 |---|---|---|---|
-| 1 | Dadroit | pago, valor não confirmado (`https://dadroit.com/pricing` dá 404 em 24/11/2026, assim como `/buy` e `/store`; terceiros se contradizem) | abrir arquivo gigante rápido |
-| 2 | OK JSON | US$ 24,99 pagamento único, com teste grátis ([okjson.app](https://okjson.app), 24/11/2026) | acabamento nativo de macOS, jq/JSONPath, JSONL |
+| 1 | Dadroit | assinatura anual: US$ 98 (até 2 GB) ou US$ 198 (até 1 TB); grátis só para uso não comercial e até 50 MB ([buy-licence](https://dadroit.com/buy-licence/), 31/12/2026) | abrir arquivo gigante rápido |
+| 2 | OK JSON | US$ 24,99 pagamento único, com teste grátis ([okjson.app](https://okjson.app), 31/12/2026) | acabamento nativo de macOS, jq/JSONPath, JSONL |
 | 3 | JSON Hero | grátis, open source | navegação em colunas, busca, link compartilhável, inferência 2020-12 |
 | 4 | quicktype | grátis, open source | tipos, Zod e Schema gerados a partir de amostras |
 | 5 | MongoDB Compass (Schema) | grátis | presença e mistura de tipos por campo |
@@ -30,14 +30,14 @@ Placar vivo do Jasão contra o mercado. Atualizado em 08/12/2026, com `main` em 
 | Copiar caminho (jq, JSONPath, Pointer) | ✅ core e CLI (#7), interface (#19) | ✅ | ✅ | ✅ | — | — |
 | Linha inválida sem quebrar o resto | ✅ #7, #12 | ? | ? | ❌ | — | — |
 | Consulta jq | ✅ core e CLI (#10), interface (#19), consulta ao vivo, filtros salvos e exportar JSONL/CSV (#47) | ◐ JSONPath | ✅ | ❌ | — | ✅ (consulta Mongo) |
-| Valores inteligentes (data, JWT, base64) | ✅ #40: selo na árvore e painel do valor com data (época e ISO), cor, URL que só abre com clique, imagem base64, JWT decodificado sem a assinatura e JSON dentro de texto | ? | ? | ✅ prévias | — | — |
+| Valores inteligentes (data, JWT, base64) | ✅ #40: selo na árvore e painel do valor com data (época e ISO), cor, URL que só abre com clique, imagem base64, JWT decodificado sem a assinatura e JSON dentro de texto | ? | ✅ data, URL, cor, HTML, imagem base64 e JSON dentro de texto; JWT não citado ([docs](https://docs.okjson.app/interactions/quick-look)) | ✅ prévias | — | — |
 | Visão do arquivo inteiro (régua por variante e inválidas) | ✅ #16 | ? | ❌ | ❌ | — | ❌ |
 | Resumo ao abrir (painel de entrada e laudo) | ✅ painel (#12), laudo no painel e em `jasao laudo` (#52) | ? | ? | ❌ | — | ◐ |
 | **Presença e evidência por campo** | ✅ core e CLI (#8), modo Estrutura na interface (#21): tipos e "N de M" por caminho; avisos, estatísticas por campo e registros que fogem (#43) | ❌ | ❌ | ◐ | ◐ | ✅ só no Mongo |
 | **União discriminada** | ✅ core (#8) e interface (#21): uma linha por variante, Enter abre o 1º registro; filtrar a Tabela por variante ou caminho (#49) | ❌ | ❌ | ◐ anyOf | ◐ | ❌ |
 | **Diff estrutural: quebra × compatível** (diff de valores à parte, ver nota) | ✅ core e CLI (#39), interface com diff de valores (#42): `jasao diff`, taxonomia no padrão oasdiff/buf, na dúvida é quebra | ❌ | ❌ | ❌ | ❌ | ❌ |
 | **Zod + Schema validados no arquivo** | ✅ core e CLI (#32), interface (#35): Zod 4 e Schema 2020-12 com união discriminada, conferidos registro a registro, 1 GB em 1–3 s; tipos TypeScript e `jasao validar` contra estrutura salva ou schema de fora (#45) | ❌ | ❌ | ◐ só Schema | ◐ sem validar | ◐ só Schema |
-| Gratuito | ✅ | ❌ | ◐ | ✅ | ✅ | ✅ |
+| Gratuito | ✅ | ◐ não comercial, até 50 MB | ◐ | ✅ | ✅ | ✅ |
 
 **Nota sobre o diff.** O eixo conta só o diff **estrutural** que separa quebra de mudança compatível; aí nenhum dos 5 (nem os de fora do radar) tem equivalente. Diff de **valores** entre dois JSON já existe de graça em jd, jsondiffpatch e Graphtage ([concorrencia.md](concorrencia.md), linha 27); o Jasão tem os dois (#42), mas só o estrutural é diferencial.
 
@@ -54,13 +54,13 @@ Placar vivo do Jasão contra o mercado. Atualizado em 08/12/2026, com `main` em 
 | Tabela | 0 | 2 | 0 | 2 | 0 | 0 | 2 |
 | Copiar caminho | 2 | 2 | 2 | 2 | 2 | 0 | 0 |
 | Consulta jq | 2 | 2 | 1 | 2 | 0 | 0 | 2 |
-| Valores inteligentes | 0 | 2 | 0 | 0 | 2 | 0 | 0 |
+| Valores inteligentes | 0 | 2 | 0 | 2 | 2 | 0 | 0 |
 | Estrutura e presença | 2 | 2 | 0 | 0 | 1 | 1 | 2 |
 | União discriminada | 2 | 2 | 0 | 0 | 1 | 1 | 0 |
 | Diff quebra × compatível | 0 | 2 | 0 | 0 | 0 | 0 | 0 |
 | Export Zod + Schema | 0 | 2 | 0 | 0 | 1 | 1 | 1 |
-| Gratuito | 2 | 2 | 0 | 1 | 2 | 2 | 2 |
-| **Total (de 26)** | **18** | **26** | **9** | **12** | **13** | **5** | **12** |
+| Gratuito | 2 | 2 | 1 | 1 | 2 | 2 | 2 |
+| **Total (de 26)** | **18** | **26** | **10** | **14** | **13** | **5** | **12** |
 
 **26 de 26 é teto do placar, não do produto.** O placar mede o que os top 5 definiram. A seção abaixo mostra o que ficou fora dele.
 
@@ -75,21 +75,21 @@ Rodada ampliada de 24/11/2026: só páginas oficiais, README, documentação e A
 | jless | v0.9.0, 17/07/2023 ([release](https://github.com/PaulJuliusMartinez/jless/releases/tag/v0.9.0)) | navegação estilo vim com contagem (`5j`, `Ctrl-d`), recolher/expandir irmãos de uma vez, busca `/` e `?` com smart case, lê stdin ([guia](https://jless.io/user-guide), [README](https://github.com/PaulJuliusMartinez/jless)) |
 | fx | 40.0.2, 20/11/2026 ([release](https://github.com/antonmedv/fx/releases/tag/40.0.2)) | consulta em JavaScript, autocomplete de caminho e consulta, entrada XML/HTML/EDN, stream de valores por stdin, completion de shell ([fx.wtf](https://fx.wtf)) |
 | jq | 1.8.2, 20/06/2026 ([release](https://github.com/jqlang/jq/releases/tag/jq-1.8.2)) | `--stream` para um JSON único gigante, `--seq`, precisão decimal de literais, módulos `import`/`include` ([manual](https://jqlang.org/manual/)) |
-| gojq | v0.12.20, 01/11/2026 ([release](https://github.com/itchyny/gojq/releases/tag/v0.12.20)) | inteiros de precisão arbitrária, saída YAML, erro com posição na consulta ([README](https://github.com/itchyny/gojq)) |
-| jaq | v3.2.0, 19/11/2026 ([release](https://github.com/01mf02/jaq/releases/tag/v3.2.0)) | entrada XML (YAML/CBOR/TOML o Jasão já lê, #46), benchmark publicado contra jq e gojq ([README](https://github.com/01mf02/jaq)). É o motor que o Jasão usa (`jaq-core`, ver decisoes.md) |
+| gojq | v0.12.21, 15/12/2026 ([release](https://github.com/itchyny/gojq/releases/tag/v0.12.21)) | inteiros de precisão arbitrária, saída YAML, erro com posição na consulta ([README](https://github.com/itchyny/gojq)) |
+| jaq | v3.3.0, 30/12/2026 ([release](https://github.com/01mf02/jaq/releases/tag/v3.3.0)) | leitura e escrita de `logfmt` (novo na 3.3.0), entrada XML (YAML/CBOR/TOML o Jasão já lê, #46), benchmark publicado contra jq e gojq ([README](https://github.com/01mf02/jaq)). É o motor que o Jasão usa (`jaq-core`, ver decisoes.md) |
 | lnav | v0.14.1, 05/09/2026 ([release](https://github.com/tstack/lnav/releases/tag/v0.14.1)) | SQL (SQLite) sobre logs, vários arquivos em ordem cronológica, pular entre erros (`e`/`E`), histograma no tempo, SSH/`docker://`/URL, marcações e notas por linha com sessão salva ([README](https://github.com/tstack/lnav), [uso](https://docs.lnav.org/en/latest/usage.html)) |
 
 ### Tabela, SQL e logs
 
 | Ferramenta | Última versão / preço | O que tem e o Jasão não |
 |---|---|---|
-| VisiData | v3.5, ano não confirmado ([releases](https://github.com/saulpw/visidata/releases)); GPLv3 | frequência, agrupamento e pivot ([group](https://www.visidata.org/docs/group/)), gráfico no terminal ([graph](https://www.visidata.org/docs/graph/)), join entre arquivos ([join](https://www.visidata.org/docs/join/)), plugins ([plugins](https://www.visidata.org/docs/plugins/)), macros e sessão ([docs](https://www.visidata.org/docs/)) |
+| VisiData | v3.5.1, 14/12/2026, correção de segurança ([release](https://github.com/saulpw/visidata/releases/tag/v3.5.1)); GPLv3 | frequência, agrupamento e pivot ([group](https://www.visidata.org/docs/group/)), gráfico no terminal ([graph](https://www.visidata.org/docs/graph/)), join entre arquivos ([join](https://www.visidata.org/docs/join/)), plugins ([plugins](https://www.visidata.org/docs/plugins/)), macros e sessão ([docs](https://www.visidata.org/docs/)) |
 | Gigasheet | SaaS, preço não confirmado ([pricing](https://www.gigasheet.com/pricing)) | achata JSON aninhado em linhas e anuncia 1 bilhão de linhas, pivot no navegador ([MRF Viewer](https://www.gigasheet.com/products/mrf-viewer)), compartilhar por link ([colaboração](https://www.gigasheet.com/post/team-collaboration)). O site hoje vende preço de saúde e "AI Agent" ([home](https://www.gigasheet.com/)): perdeu foco de visualizador |
-| Tad | 0.14.0, 21/06/2024 ([releases](https://github.com/antonycourtney/tad/releases)); MIT | pivot sobre DuckDB, histograma por coluna numérica, abre Parquet/SQLite/DuckDB e exporta Parquet ([tadviewer.com](https://www.tadviewer.com/)) |
+| Tad | 1.0.0, 01/12/2026 ([release](https://github.com/antonycourtney/tad/releases/tag/v1.0.0)); MIT | interface refeita, pivot em linhas e colunas, colunas calculadas e cor por valor (novos na 1.0), sobre DuckDB 2, histograma por coluna numérica, abre Parquet/SQLite/DuckDB e exporta Parquet ([tadviewer.com](https://www.tadviewer.com/)) |
 | DuckDB | v2.0.1, 20/11/2026 ([releases](https://github.com/duckdb/duckdb/releases)); grátis | SQL sobre NDJSON com `read_json`, glob de vários arquivos, `union_by_name`, gz/zstd ([loading_json](https://duckdb.org/docs/2.0/data/json/loading_json.html)), leitura por httpfs/S3 ([json](https://duckdb.org/docs/stable/data/json/overview)), UI local de notebooks `duckdb -ui` ([ui](https://duckdb.org/docs/2.0/core_extensions/ui.html)) |
-| Datasette | 1.0a43 e 0.65.6, 15/11/2026 ([datasette.io](https://datasette.io/)); grátis | SQL e API JSON, facets de contagem por valor, item de array e data ([facets](https://docs.datasette.io/en/stable/facets.html)), `datasette publish`, 153 plugins ([datasette.io](https://datasette.io/)), importa NDJSON com `--flatten` ([sqlite-utils](https://sqlite-utils.datasette.io/en/stable/cli.html)) |
-| OpenObserve | v1.2.0, ano não confirmado ([releases](https://github.com/openobserve/openobserve/releases)); AGPL, nuvem US$ 0,50/GB ([pricing](https://openobserve.ai/pricing/)) | SQL e full-text sobre logs, construtor visual de consulta, dashboards, alertas ([GitHub](https://github.com/openobserve/openobserve)) |
-| Grafana Loki | v3.7.10, 13/11/2026 ([releases](https://github.com/grafana/loki/releases)); AGPL-3.0 | LogQL com `\| json` e métricas derivadas dos logs ([query](https://grafana.com/docs/loki/latest/query/)). Indexa só labels, sem full-text ([README](https://github.com/grafana/loki)): o oposto do Jasão |
+| Datasette | 1.0a49 (16/12/2026) e 0.65.7 (08/12/2026) ([releases](https://github.com/simonw/datasette/releases)); grátis | SQL e API JSON, facets de contagem por valor, item de array e data ([facets](https://docs.datasette.io/en/stable/facets.html)), `datasette publish`, 153 plugins ([datasette.io](https://datasette.io/)), importa NDJSON com `--flatten` ([sqlite-utils](https://sqlite-utils.datasette.io/en/stable/cli.html)) |
+| OpenObserve | v1.3.0, 23/12/2026 ([release](https://github.com/openobserve/openobserve/releases/tag/v1.3.0)); AGPL, nuvem US$ 0,50/GB ([pricing](https://openobserve.ai/pricing/)) | SQL e full-text sobre logs, construtor visual de consulta, dashboards, alertas ([GitHub](https://github.com/openobserve/openobserve)) |
+| Grafana Loki | v3.7.11, 27/11/2026 ([releases](https://github.com/grafana/loki/releases)); AGPL-3.0 | LogQL com `\| json` e métricas derivadas dos logs ([query](https://grafana.com/docs/loki/latest/query/)). Indexa só labels, sem full-text ([README](https://github.com/grafana/loki)): o oposto do Jasão |
 | Datadog Log Explorer | US$ 0,10/GB ingerido + US$ 1,70/milhão indexados ([pricing](https://www.datadoghq.com/pricing/?product=log-management)) | facets, agrupar por campo, série temporal, Saved Views, Live Tail ([explorer](https://docs.datadoghq.com/logs/explorer/)), Patterns que agrupam mensagens parecidas ([patterns](https://docs.datadoghq.com/logs/explorer/analytics/patterns/)) |
 
 ### Navegador e editores
@@ -104,14 +104,17 @@ Rodada ampliada de 24/11/2026: só páginas oficiais, README, documentação e A
 
 ### Novidades do top 5
 
-- **OK JSON** ([App Store](https://apps.apple.com/app/ok-json-viewer-formatter/id1576121509), [okjson.app](https://okjson.app), [docs](https://docs.okjson.app)): 3.0 (editor redesenhado, consultas salvas, sem analytics de crash), 3.1.1 (macOS 27, temas), 3.1.2 (correções); ano de parte das datas não aparece na página. Faz e o Jasão não: **editar e salvar no arquivo**, **reparar JSON quebrado**, AppleScript, Raycast, URL schemes, **Quick Look no Finder**, scripts em JavaScript, 12 idiomas e acessibilidade declarada (VoiceOver, contraste, movimento reduzido).
-- **Dadroit** ([release notes](https://dadroit.com/release-notes/), [dadroit.com](https://dadroit.com)): 3.3.0 (14/07/2025, Windows ARM) e 3.4.0 (03/10/2026, build Apple Silicon). Faz e o Jasão não: **juntar vários arquivos num conjunto e buscar entre eles**, exportar nó ou arquivo para CSV/XML.
+- **OK JSON** ([App Store](https://apps.apple.com/app/ok-json-viewer-formatter/id1576121509), [okjson.app](https://okjson.app), [docs](https://docs.okjson.app)): 3.0 (editor redesenhado, consultas salvas, sem analytics de crash), 3.1.1 (macOS 27, temas), 3.1.2 (correções) e **3.2 (29/12/2026: carga mais rápida de arquivo grande e menos memória, sem número publicado)**; data da 3.2 pela [API da App Store](https://itunes.apple.com/lookup?id=1576121509). Faz e o Jasão não: **editar e salvar no arquivo**, **reparar JSON quebrado**, AppleScript, Raycast, URL schemes, **Quick Look no Finder**, scripts em JavaScript, 12 idiomas e acessibilidade declarada (VoiceOver, contraste, movimento reduzido).
+- **Dadroit** ([release notes](https://dadroit.com/release-notes/), [dadroit.com](https://dadroit.com)): 3.3.0 (14/07/2025, Windows ARM) e 3.4.0 (03/10/2026, build Apple Silicon). Faz e o Jasão não: **juntar vários arquivos num conjunto e buscar entre eles**, exportar nó ou arquivo para CSV/XML. Nada depois da 3.4.0 em 31/12/2026. O site anuncia 2 GB/s de leitura, 130 milhões de objetos/s e 1 GB de memória por GB de arquivo, em teste do próprio fabricante.
+- **quicktype** ([v26.1.0](https://github.com/glideapps/quicktype/releases/tag/v26.1.0), 23/12/2026; [v26.1.1](https://github.com/glideapps/quicktype/releases/tag/v26.1.1), 25/12/2026, segurança; [v27.0.0](https://github.com/glideapps/quicktype/releases/tag/v27.0.0), 26/12/2026): a 27 lê **JSON Lines** (cada linha é uma amostra do mesmo tipo), JSON5 e OpenAPI, e **mantém uniões discriminadas como tipos separados** quando a entrada é JSON Schema, OpenAPI ou TypeScript. As notas não citam amostras JSON nessa lista, por isso a união segue ◐. É o concorrente que mais se aproximou do Jasão nesta rodada; segue sem mostrar contagem nem conferir o resultado no arquivo.
+- **MongoDB Compass** ([v1.54.0](https://github.com/mongodb-js/compass/releases/tag/v1.54.0), 15/12/2026; [v1.55.0](https://github.com/mongodb-js/compass/releases/tag/v1.55.0), 23/12/2026): pastas de conexões, importar/exportar na versão web e ajustes na consulta por linguagem natural, que já existia. As notas não citam a aba Schema.
+- **JSON Hero** ([repositório](https://github.com/triggerdotdev/jsonhero-web)): site no ar, sem release; último commit em 17/07/2025.
 
 O top 5 fica como está: ele mede o visualizador desktop de JSON, e nenhum dos de fora é isso. Mas três deles definem expectativas que o placar não mede: **DuckDB** (SQL e agregação, grátis e local), **lnav** (log de verdade: vários arquivos, tempo, erros) e **JSON Crack** (o visual que as pessoas associam a "visualizar JSON"). Ficam como vigiados fixos.
 
 ## Esquecemos algo?
 
-Conferido contra `docs/plano.md`, `docs/decisoes.md`, `docs/concorrencia.md` e o código na `main` (476200d).
+Conferido contra `docs/plano.md`, `docs/decisoes.md`, `docs/concorrencia.md` e o código na `main` (476200d); os PRs #98 a #102 são só dependências e documentação.
 
 | Expectativa | Quem cria | Situação no Jasão |
 |---|---|---|
@@ -152,7 +155,7 @@ Fora de propósito, registrados para não voltar: plugins, compartilhar por link
 
 ## Gaps, em ordem
 
-1. **Benchmark público de 1 GB contra o Dadroit.** O #38 mediu os tetos internos (1ª tela 0,28 s, índice 0,29 s, estrutura 3,41 s, busca 0,59–0,73 s, ≤63 MB além do mmap), mas o Dadroit não foi comparado e nada foi publicado. É o único argumento que o pago tem e que o Jasão pode tirar de graça.
+1. **Benchmark público de 1 GB contra o Dadroit.** O #38 mediu os tetos internos (1ª tela 0,28 s, índice 0,29 s, estrutura 3,41 s, busca 0,59–0,73 s, ≤63 MB além do mmap), mas o Dadroit não foi comparado e nada foi publicado. É o único argumento que o pago tem e que o Jasão pode tirar de graça. Em 31/12/2026 o alvo ficou mais claro: abrir 1 GB no Dadroit exige a licença de US$ 98/ano (a grátis vai até 50 MB), e o OK JSON 3.2 também passou a anunciar carga mais rápida.
 2. **1ª tela no limite de 300 ms** (0,28 s no #38): qualquer regressão estoura a meta; a checagem de 10% no CI foi proposta e ainda não está ligada.
 
 ## Candidatos a "muito especial", de graça
@@ -179,3 +182,4 @@ Fora de propósito, registrados para não voltar: plugins, compartilhar por link
 - 24/11/2026 (rodada ampliada): mergeados #52 (laudo ao abrir, no painel e em `jasao laudo`, e5fc31c), #50 (máscara de segredos e anonimização, 04ae58b) e o radar anterior #48 (a9ab115). Placar declarado eixo a eixo (13 eixos, 0 a 2) para ser recontável; segue 26 de 26. Diff passa a dizer só "estrutural" no diferencial: diff de valores já existe em jd, jsondiffpatch e Graphtage. Varredura fora do top 5 (19 ferramentas, só páginas oficiais): o que mais falta é abrir de stdin e URL, notarização do Mac e filtrar clicando na contagem por campo. Preço do OK JSON corrigido para US$ 24,99 único; o do Dadroit fica não confirmado.
 - 24/11/2026 (noite, 2): mergeados #54 (salvar como), #55 (stdin), #56 e #61 (facetas clicáveis filtram a Tabela), #57 (abrir de URL e colar cURL, só por ação explícita), #58 (licença MIT), #60 (fuzz) e o README #59. Placar segue 26 de 26: nenhum dos 13 eixos muda. Fora do placar, saem da lista de "faz e o Jasão não" o abrir de URL/cURL (OK JSON) e a importação por URL com autenticação (Dadroit, via `-H`/`-u` do cURL). Das fatias sugeridas, 1, 3 e 4 estão feitas; a próxima de maior impacto é a notarização do Mac, que depende da conta Apple.
 - 08/12/2026: mergeados as revisões #63 (código morto), #64 (bugs) e #66 (desempenho); acabamento visual #68, #70, #79 e #80 (toolbar unificada, inspetor do laudo, status bar, ícone); menu nativo em PT/EN (#77); instalador Windows NSIS gerado no Actions (#83, run de 25/11 verde em aff0ed7, ainda sem teste de uso no Windows e sem assinatura); correções do núcleo #84, #85, #87, #90 e #95 (inclui mapa de cópia privada, sem SIGBUS ao truncar o original); motivos de falha de schema em PT/EN (#86, #91, #94); CI em runners do GitHub e histórico reescrito com shas novos nos docs (#97). O repositório agora é público. Placar segue 26 de 26: nenhum dos 13 eixos muda. A fatia de maior impacto continua a notarização do Mac.
+- 31/12/2026: varredura do top 5 e dos vigiados. Duas células de concorrente mudam (três pontos), por fonte oficial achada agora, não por recurso novo: OK JSON vai de 12 a 14 (prévias de data, cor, URL, HTML e base64 na documentação) e passa o JSON Hero (13); Dadroit vai de 9 a 10 (grátis para uso não comercial, até 50 MB). Preço do Dadroit confirmado: US$ 98 ou US$ 198 por ano. Lançamentos: OK JSON 3.2, quicktype 26.1 a 27.0 (lê JSON Lines e preserva união discriminada de schema), Compass 1.54 e 1.55, Tad 1.0, jaq 3.3.0. No Jasão, #98 a #102 (dependências, README e radar): segue 26 de 26.
