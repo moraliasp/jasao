@@ -487,7 +487,13 @@ pub fn baixar(pedido: &Pedido, op: &Opcoes) -> io::Result<Temporario> {
 
 fn agente(pedido: &Pedido, op: &Opcoes) -> ureq::Agent {
     use ureq::tls::{Certificate, RootCerts, TlsConfig};
-    let mut tls = TlsConfig::builder();
+    // ring e não aws-lc-rs: o aws-lc-rs dá troca de chave pós-quântica, mas pesa no binário e
+    // pede cmake para compilar; aqui o TLS só baixa a URL que o usuário pediu.
+    // shortcut: sem pós-quântico; trocar pelo aws-lc-rs se o rustls remover o ring.
+    #[allow(deprecated)]
+    let provedor = rustls::crypto::ring::default_provider();
+    let mut tls =
+        TlsConfig::builder().unversioned_rustls_crypto_provider(std::sync::Arc::new(provedor));
     if !op.raizes.is_empty() {
         let certs: Vec<Certificate<'static>> = op
             .raizes
