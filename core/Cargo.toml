@@ -16,12 +16,12 @@ fs4 = "1.1.0"
 jaq-core = "3.1.2"
 jaq-json = "2.0.3"
 jaq-std = "3.0.4"
-jsonschema = { version = "0.63", default-features = false }
+jsonschema = { version = "0.68", default-features = false }
 memchr = "2.8"
 memmap2 = "0.9"
 rayon = "1"
 regex = "1"
-# Só para reconhecer o erro de TLS que o ureq devolve (é o mesmo crate que ele já usa).
+# O provedor de cripto do ureq e o erro de TLS que ele devolve (é o mesmo crate que ele já usa).
 rustls = { version = "0.23", default-features = false, features = ["ring", "std"] }
 serde = { version = "1.0.229", features = ["derive"] }
 # `unbounded_depth`: o validador lê até `estrutura::PROFUNDIDADE_MAX` (conferido antes), não 127.
@@ -29,7 +29,8 @@ serde_json = { version = "1.0.154", features = ["unbounded_depth"] }
 sonic-rs = "0.5.12"
 tempfile = "3"
 toml = { version = "1.2", default-features = false, features = ["parse", "preserve_order", "serde", "std"] }
-ureq = { version = "3.5", default-features = false, features = ["rustls"] }
+# Sem o `rustls` do ureq: desde a 3.6 ele traz o aws-lc-rs; o provedor é o ring (ver `url::agente`).
+ureq = { version = "3.6", default-features = false, features = ["rustls-no-provider", "rustls-webpki-roots"] }
 url = "2"
 yaml-rust2 = "0.13"
 zstd = "0.14.4"

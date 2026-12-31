@@ -237,6 +237,7 @@ fn curl_com_flag_nao_suportada() {
 }
 
 /// Servidor HTTPS (certificado gerado agora, para 127.0.0.1) que responde `resposta`.
+#[allow(deprecated)] // o mesmo ring do app (ver `url::agente`)
 fn servir_tls(resposta: Vec<u8>) -> (u16, Vec<u8>) {
     let ck = rcgen::generate_simple_self_signed(vec!["127.0.0.1".to_owned()]).unwrap();
     let der = ck.cert.der().to_vec();
