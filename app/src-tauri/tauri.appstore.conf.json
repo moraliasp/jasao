@@ -1,0 +1,13 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "bundle": {
+    "macOS": {
+      "entitlements": "loja/Entitlements.plist",
+      "infoPlist": "loja/Info.plist",
+      "files": {
+        "embedded.provisionprofile": "loja/embedded.provisionprofile",
+        "Resources/PrivacyInfo.xcprivacy": "loja/PrivacyInfo.xcprivacy"
+      }
+    }
+  }
+}

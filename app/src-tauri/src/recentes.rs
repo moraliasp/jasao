@@ -3,7 +3,12 @@
 //! Uma lista JSON de caminhos em `recentes.json`, no diretório de dados do app. Não guarda
 //! conteúdo de arquivo e nunca sai da máquina. A gravação é atômica (temporário ao lado +
 //! `rename`), e arquivo ausente ou corrompido vira lista vazia, sem travar a abertura do app.
+//!
+//! No macOS, ao lado vai `marcas.json`: a marca de segurança (bookmark com escopo) de cada
+//! recente. Com o sandbox da App Store, o caminho sozinho não reabre depois de reiniciar o app;
+//! a marca devolve o acesso que o usuário deu ao abrir. Também não guarda conteúdo.
 
+use std::collections::BTreeMap;
 use std::io::Write;
 use std::path::{Path, PathBuf};
 
@@ -23,7 +28,7 @@ pub fn ler(arquivo: &Path) -> Vec<String> {
 }
 
 /// Grava inteira, atômica: quem lê no meio vê a lista antiga ou a nova, nunca metade.
-fn gravar(arquivo: &Path, lista: &[String]) -> std::io::Result<()> {
+fn gravar(arquivo: &Path, lista: &impl Serialize) -> std::io::Result<()> {
     let pasta = arquivo.parent().unwrap_or(Path::new("."));
     std::fs::create_dir_all(pasta)?;
     let mut tmp = tempfile::NamedTempFile::new_in(pasta)?;
@@ -43,6 +48,12 @@ pub fn adicionar(arquivo: &Path, caminho: &str) -> std::io::Result<Vec<String>> 
     lista.insert(0, caminho.to_owned());
     lista.truncate(LIMITE);
     gravar(arquivo, &lista)?;
+    if let Some(m) = mac::marca(caminho) {
+        let mut marcas = ler_marcas(arquivo);
+        marcas.insert(caminho.to_owned(), m);
+        marcas.retain(|c, _| lista.contains(c));
+        gravar(&marcas_de(arquivo), &marcas)?;
+    }
     Ok(lista)
 }
 
@@ -51,14 +62,90 @@ pub fn remover(arquivo: &Path, caminho: &str) -> std::io::Result<Vec<String>> {
     let mut lista = ler(arquivo);
     lista.retain(|c| c != caminho);
     gravar(arquivo, &lista)?;
+    let mut marcas = ler_marcas(arquivo);
+    if marcas.remove(caminho).is_some() {
+        gravar(&marcas_de(arquivo), &marcas)?;
+    }
     Ok(lista)
 }
 
-/// Esvazia a lista (apaga o arquivo: nada fica em disco).
+/// Esvazia a lista (apaga os arquivos: nada fica em disco).
 pub fn limpar(arquivo: &Path) -> std::io::Result<()> {
-    match std::fs::remove_file(arquivo) {
-        Err(e) if e.kind() != std::io::ErrorKind::NotFound => Err(e),
-        _ => Ok(()),
+    for a in [arquivo.to_owned(), marcas_de(arquivo)] {
+        match std::fs::remove_file(a) {
+            Err(e) if e.kind() != std::io::ErrorKind::NotFound => return Err(e),
+            _ => {}
+        }
+    }
+    Ok(())
+}
+
+fn marcas_de(arquivo: &Path) -> PathBuf {
+    arquivo.with_file_name("marcas.json")
+}
+
+fn ler_marcas(arquivo: &Path) -> BTreeMap<String, Vec<u8>> {
+    std::fs::read(marcas_de(arquivo))
+        .ok()
+        .and_then(|b| serde_json::from_slice(&b).ok())
+        .unwrap_or_default()
+}
+
+/// Reabre o acesso a um recente pela marca guardada (no sandbox, sem ela o caminho é negado).
+/// Devolve se havia marca e ela resolveu. Fora do macOS, sempre `false`.
+pub fn acessar(arquivo: &Path, caminho: &str) -> bool {
+    ler_marcas(arquivo)
+        .get(caminho)
+        .is_some_and(|m| mac::acessar(m))
+}
+
+#[cfg(target_os = "macos")]
+mod mac {
+    use objc2::runtime::Bool;
+    use objc2_foundation::{
+        NSData, NSString, NSURL, NSURLBookmarkCreationOptions, NSURLBookmarkResolutionOptions,
+    };
+
+    /// Marca só de leitura (o app nunca grava no que abriu). Falha (arquivo sumiu, volume
+    /// desmontado) vira `None`: o recente fica sem marca, como antes.
+    pub fn marca(caminho: &str) -> Option<Vec<u8>> {
+        let url = NSURL::fileURLWithPath(&NSString::from_str(caminho));
+        url.bookmarkDataWithOptions_includingResourceValuesForKeys_relativeToURL_error(
+            NSURLBookmarkCreationOptions::WithSecurityScope
+                | NSURLBookmarkCreationOptions::SecurityScopeAllowOnlyReadAccess,
+            None,
+            None,
+        )
+        .ok()
+        .map(|d| d.to_vec())
+    }
+
+    /// Resolve a marca e abre o acesso até o app fechar (sem `stop`: são no máximo `LIMITE`).
+    // shortcut: marca obsoleta (arquivo movido) não é refeita; refazer se reclamarem de recente perdido.
+    pub fn acessar(marca: &[u8]) -> bool {
+        let dados = NSData::with_bytes(marca);
+        let mut obsoleta = Bool::NO;
+        // SAFETY: `obsoleta` vive até o fim da chamada.
+        let url = unsafe {
+            NSURL::URLByResolvingBookmarkData_options_relativeToURL_bookmarkDataIsStale_error(
+                &dados,
+                NSURLBookmarkResolutionOptions::WithSecurityScope,
+                None,
+                &mut obsoleta,
+            )
+        };
+        // SAFETY: URL de arquivo recém-resolvida.
+        url.is_ok_and(|u| unsafe { u.startAccessingSecurityScopedResource() })
+    }
+}
+
+#[cfg(not(target_os = "macos"))]
+mod mac {
+    pub fn marca(_: &str) -> Option<Vec<u8>> {
+        None
+    }
+    pub fn acessar(_: &[u8]) -> bool {
+        false
     }
 }
 
@@ -183,6 +270,30 @@ mod testes {
             .map(|e| e.unwrap().file_name())
             .collect();
         assert_eq!(nomes, ["recentes.json"]);
+    }
+
+    #[cfg(target_os = "macos")]
+    #[test]
+    fn marca_segue_a_lista_e_reabre() {
+        let (d, a) = arquivo();
+        let real = d.path().join("x.json");
+        std::fs::write(&real, "{}").unwrap();
+        let c = std::fs::canonicalize(&real).unwrap();
+        let c = c.to_str().unwrap();
+        adicionar(&a, c).unwrap();
+        adicionar(&a, "/nao/existe").unwrap();
+        assert_eq!(
+            ler_marcas(&a).keys().collect::<Vec<_>>(),
+            [c],
+            "sem marca para o que não existe"
+        );
+        assert!(acessar(&a, c));
+        assert!(!acessar(&a, "/nao/existe"));
+        remover(&a, c).unwrap();
+        assert!(ler_marcas(&a).is_empty());
+        adicionar(&a, c).unwrap();
+        limpar(&a).unwrap();
+        assert!(!marcas_de(&a).exists(), "limpar apaga as marcas");
     }
 
     #[test]

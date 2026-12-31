@@ -630,7 +630,17 @@ fn autorizado<R: Runtime>(app: &AppHandle<R>, caminho: &str) -> Result<String, S
         return Ok(caminho.to_owned());
     }
     let negado = || NEGADO.to_owned();
-    let c = std::fs::canonicalize(caminho).map_err(|_| negado())?;
+    // No sandbox, recente de outra execução só resolve depois de reaberto pela marca.
+    let c = std::fs::canonicalize(caminho)
+        .or_else(|e| {
+            let marca = com_recentes(app, |a| recentes::acessar(a, caminho)) == Some(true);
+            if marca {
+                std::fs::canonicalize(caminho)
+            } else {
+                Err(e)
+            }
+        })
+        .map_err(|_| negado())?;
     let recente = || {
         com_recentes(app, recentes::ler)
             .unwrap_or_default()
@@ -696,7 +706,11 @@ fn limpar_recentes<R: Runtime>(app: AppHandle<R>) -> Result<(), String> {
 #[tauri::command]
 fn recente_ausente<R: Runtime>(caminho: String, app: AppHandle<R>) -> Result<bool, String> {
     let lista = com_recentes(&app, recentes::ler).unwrap_or_default();
-    if !lista.contains(&caminho) || Path::new(&caminho).exists() {
+    let existe = || Path::new(&caminho).exists();
+    if !lista.contains(&caminho)
+        || existe()
+        || com_recentes(&app, |a| recentes::acessar(a, &caminho)) == Some(true) && existe()
+    {
         return Ok(false);
     }
     com_recentes(&app, |a| recentes::remover(a, &caminho))

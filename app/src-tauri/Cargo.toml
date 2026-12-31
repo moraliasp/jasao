@@ -22,6 +22,11 @@ serde_json = "1.0.154"
 tempfile = "3.27.0"
 sys-locale = "0.3.2"
 
+[target.'cfg(target_os = "macos")'.dependencies]
+# Marcas de segurança dos recentes (sandbox da App Store); as mesmas versões que o tauri já usa.
+objc2 = "0.6"
+objc2-foundation = { version = "0.3", default-features = false, features = ["std", "NSData", "NSError", "NSString", "NSURL", "NSArray"] }
+
 [target.'cfg(any(target_os = "macos", windows, target_os = "linux"))'.dependencies]
 tauri-plugin-single-instance = "2"
 
