@@ -1529,6 +1529,11 @@ textoLinhas.addEventListener("contextmenu", (e) => {
 });
 for (const [k, aba] of Object.entries(areas)) aba.addEventListener("click", () => trocarArea(k as Area));
 for (const [k, aba] of Object.entries(vistas)) aba.addEventListener("click", () => trocarModo(k as Modo));
+// Navegação por teclado: liga o anel de foco do texto do relatório (ver `data-teclado` no CSS).
+addEventListener("keydown", (e) => {
+  if (e.key === "Tab" || e.key.startsWith("Arrow") || e.altKey) document.documentElement.dataset.teclado = "";
+}, true);
+addEventListener("pointerdown", () => delete document.documentElement.dataset.teclado, true);
 $("areas").addEventListener("keydown", (e) => {
   const area = andar(ORDEM, areaDe(modo), e.key);
   if (!area) return;

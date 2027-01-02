@@ -914,4 +914,6 @@ Auditoria automática em 12 telas, claro e escuro: contraste de 4,5:1 (3:1 em te
 
 **Medido em 1 GB** (vitrine repetida, núcleo em release, por `core/examples/relatorio.rs`): inferência de 1,4 a 1,8 s, relatório 0,8 s, capítulo de 1,0 a 1,8 s.
 
-**Não conferido:** a janela nativa do Mac, o VoiceOver e a Linha do tempo com uma pasta de verdade na tela nova.
+**Janela nativa do Mac (02/01/2027, `Jasão.app` de release):** abre o arquivo pelo `open -a`, desenha o relatório, a coluna e a prova, e chega a Comparar e ao diálogo da Linha do tempo. Dois defeitos só apareciam nela: o anel de foco em volta do relatório ao abrir (o WebKit trata o foco dado por código como teclado; agora o anel espera Tab, seta ou ⌥) e o nome do arquivo cortado pela busca a 1100 px (o título passou a ter 220 px garantidos).
+
+**Não conferido:** o VoiceOver e a Linha do tempo depois de escolhida a pasta no diálogo (o comando é testado pelo IPC).

@@ -399,6 +399,8 @@
       .rel[hidden] { display: none; }
       .rel-texto { min-width: 0; overflow: auto; padding: 30px 44px 56px 48px; font: 18px/1.58 var(--serif); }
       .rel-texto:focus-visible { outline-offset: -3px; }
+      /* O foco vai para o texto ao abrir o arquivo; o WebKit desenharia o anel sem ninguém usar o teclado. */
+      :root:not([data-teclado]) .rel-texto:focus-visible { outline: 0; }
       .rel-texto > * { max-width: 34em; }
       .rel-texto h1 { max-width: 17.5em; margin: 0 0 14px; font: 700 32px/1.18 var(--sans); letter-spacing: -.02em; text-wrap: balance; overflow-wrap: anywhere; }
       .rel-texto h2 { margin: 26px 0 6px; font: 600 18px/1.35 var(--sans); }
@@ -538,6 +540,10 @@
       .empty .recent li button { padding: 0; border: 0; background: none; color: var(--accent-fg); font: inherit; cursor: pointer; }
       .empty .recent .pasta { display: none; }
       .empty .recent ul { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 14px; margin: 6px 0 0; padding: 0; list-style: none; }
+      /* No Mac o título da janela é este: a busca cede largura para ele não ser cortado. */
+      @media (min-width: 1041px) {
+        :root[data-os="mac"] .top { grid-template-columns: auto minmax(220px, 1fr) minmax(0, 480px); }
+      }
       @media (max-width: 1040px) {
         /* O nome do arquivo já está na aba; a busca fica com o espaço dele. */
         :root .top { grid-template-columns: auto minmax(0, 1fr); }
