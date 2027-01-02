@@ -22,9 +22,9 @@ O build normal (Developer ID, fora da loja) não muda: a config da loja só entr
 1. **Criptografia na exportação:** isenta. O app usa só TLS padrão (rustls/ring) para baixar a URL
    que o usuário pede; o `Info.plist` declara `ITSAppUsesNonExemptEncryption = false`, validado
    com o jurídico.
-2. **Versão:** `1.1.0` (`Cargo.toml`, `tauri.conf.json`, `app/package.json`), a do redesign; a 1.0.0 foi
-   enviada em 01/01/2027 com a interface antiga. Cada envio precisa
-   de um número de build maior que o anterior.
+2. **Versão:** `1.1.0` (`Cargo.toml`, `tauri.conf.json`, `app/package.json`), a do redesign, enviada à revisão em
+   02/01/2027. A 1.0.0, com a interface antiga, foi enviada em 01/01/2027 e retirada antes de ser
+   revisada. Cada envio precisa de um número de build maior que o anterior.
 3. **Nome:** conferir no App Store Connect, ao criar o app, se "Jasão" está livre. Se não estiver,
    usar outro nome na loja (ex.: "Jasão: JSON Viewer") e manter o do app.
 4. **Arquitetura:** universal (arm64 + x86_64), como o script já gera.
@@ -65,12 +65,12 @@ do sandbox):
 | Bloqueios no log do sistema | só uma consulta do WebKit ao `com.apple.Safari.SafeBrowsing.Service`, inofensiva |
 | Filho do jq / "Salvar como" (o próprio app relançado) | ok em app de prova com as mesmas permissões: o filho roda, lê o arquivo que o pai recebeu do usuário e não grava fora do concedido |
 
-Não conferido (precisa de clique na interface; testar no TestFlight antes de mandar à revisão):
+Testado à mão por Eduardo em 02/01/2027, com o build 1.1.0 do TestFlight; tudo passou. Repetir a
+cada envio:
 
-- **Abrir recente depois de reiniciar o app.** A marca resolve no teste de unidade, mas fora do
-  sandbox.
-- **"Salvar como" gravando no destino escolhido.** A herança do filho foi provada para leitura; a
-  gravação depende do mesmo mecanismo.
+- **Abrir recente depois de reiniciar o app.** O teste de unidade só cobre a marca fora do sandbox.
+- **"Salvar como" gravando no destino escolhido.** O app de prova só cobre a leitura
+  pelo filho.
 - **"Abrir URL…"** com a permissão de rede.
 - **Abrir pasta** (linha do tempo) e **diff** com o segundo arquivo escolhido no diálogo.
 
