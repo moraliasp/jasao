@@ -22,7 +22,8 @@ O build normal (Developer ID, fora da loja) não muda: a config da loja só entr
 1. **Criptografia na exportação:** isenta. O app usa só TLS padrão (rustls/ring) para baixar a URL
    que o usuário pede; o `Info.plist` declara `ITSAppUsesNonExemptEncryption = false`, validado
    com o jurídico.
-2. **Versão:** `1.0.0` (`Cargo.toml`, `tauri.conf.json`, `app/package.json`). Cada envio precisa
+2. **Versão:** `1.1.0` (`Cargo.toml`, `tauri.conf.json`, `app/package.json`), a do redesign; a 1.0.0 foi
+   enviada em 01/01/2027 com a interface antiga. Cada envio precisa
    de um número de build maior que o anterior.
 3. **Nome:** conferir no App Store Connect, ao criar o app, se "Jasão" está livre. Se não estiver,
    usar outro nome na loja (ex.: "Jasão: JSON Viewer") e manter o do app.
@@ -34,8 +35,8 @@ O build normal (Developer ID, fora da loja) não muda: a config da loja só entr
 
 1. developer.apple.com › Certificates, Identifiers & Profiles:
    - **Identifier** (App ID, macOS): `br.com.moralia.jasao`, sem capabilities extras.
-   - **Certificados:** "Apple Distribution" e "Mac Installer Distribution". Instale os dois no
-     Keychain deste Mac. Hoje só há "Developer ID Application" e "Apple Development".
+   - **Certificados:** "Apple Distribution" e "Mac Installer Distribution". Os dois já
+     estão no Keychain deste Mac.
    - **Perfil:** "Mac App Store Connect" para o App ID acima, com o certificado Apple Distribution.
      Salve como `app/src-tauri/loja/embedded.provisionprofile` (está no `.gitignore`).
 2. App Store Connect › Apps › "+": plataforma macOS, bundle ID `br.com.moralia.jasao`, SKU `jasao`.
