@@ -2,12 +2,15 @@
 // os resultados num JSONL temporário, que abre no lugar do arquivo; "Voltar ao arquivo" reabre
 // o original e apaga o temporário (`fechar_consulta`). Cada documento (aba) tem a sua consulta.
 // Ao vivo: digitar roda o filtro depois de uma pausa (`ESPERA`); o Rust cancela a anterior. O
-// resultado aberto sai pelo "Salvar como…" (`salvar_como`, fonte jq).
+// resultado aberto ganha um cabeçalho (o que ele é e de onde veio) e sai pelo "Salvar como…" (`salvar_como`, fonte jq).
 import { listen } from "@tauri-apps/api/event";
 import { chamar } from "./doc";
 import { alternarFiltro, CHAVE_FILTROS, lerFiltros } from "./filtros";
-import { erroDoRust, t } from "./i18n";
-import { indiceDe } from "./texto";
+import { erroDoRust, t, tecla } from "./i18n";
+import { type Lugar, lugar, type Origem } from "./jq";
+import type { Relatorio } from "./relatorio";
+import { emTexto, enumerar, par, valorLido, dado } from "./relatorio";
+import { escAtributo, indiceDe, visivel } from "./texto";
 import { eventoVale } from "./geracao";
 
 interface Andamento {
@@ -31,19 +34,28 @@ export interface Opcoes {
   aberto(): string | null;
   /** Abre `caminho` no documento `id` (resultado ou original), mesmo que a aba não seja a ativa. */
   abrir(caminho: string, id: number): Promise<void>;
-  /** Esc no campo sem consulta rodando: foco de volta à visão. */
+  /** Esc sem consulta rodando, ou volta ao arquivo: foco de volta à visão. */
   voltar(): void;
+  /** Filtro, andamento ou resultado mudou: o campo e o cabeçalho se redesenham. */
+  mudou(): void;
+  /** Mostra o filtro no campo, para editar (o cabeçalho tem um botão para isso). */
+  editar(): void;
   fmt(n: number): string;
 }
 
 /** Pausa na digitação antes de rodar ao vivo. */
 const ESPERA = 400;
 
-export function criarConsulta(form: HTMLFormElement, o: Opcoes) {
-  const campo = form.querySelector<HTMLInputElement>("input")!;
-  const info = form.querySelector<HTMLElement>(".info")!;
-  const cancelarBtn = form.querySelector<HTMLButtonElement>("[data-cancelar]")!;
-  const voltarBtn = form.querySelector<HTMLButtonElement>("[data-voltar]")!;
+/** `form` é o campo da barra; `cab`, o cabeçalho do resultado acima da visão. */
+export function criarConsulta(form: HTMLFormElement, cab: HTMLElement, o: Opcoes) {
+  const campo = form.querySelector<HTMLInputElement>("input")!; // só para pôr o cursor no erro
+  const info = form.querySelector<HTMLElement>("[data-info=jq]")!;
+  const tituloEl = cab.querySelector<HTMLElement>("h2")!;
+  const subEl = cab.querySelector<HTMLElement>(".sub")!;
+  const filtroBtn = cab.querySelector<HTMLButtonElement>("[data-filtro]")!;
+  const avisoEl = cab.querySelector<HTMLElement>(".info")!;
+  const cancelarBtn = cab.querySelector<HTMLButtonElement>("[data-cancelar]")!;
+  const voltarBtn = cab.querySelector<HTMLButtonElement>("[data-voltar]")!;
   const anonBtn = form.querySelector<HTMLButtonElement>("[data-anonimizar]")!;
   const anonimizar = () => anonBtn.getAttribute("aria-pressed") === "true";
   const salvarBtn = form.querySelector<HTMLButtonElement>("[data-salvar]")!;
@@ -52,19 +64,23 @@ export function criarConsulta(form: HTMLFormElement, o: Opcoes) {
   /** Consulta de um documento. */
   interface Estado {
     id: number;
-    filtro: string; // o do campo (guardado ao trocar de aba)
+    filtro: string; // o do campo
     rodado: string; // o último que foi ao Rust
+    ultimo: string; // o que estava em uso ao voltar ao arquivo: reaparece ao pedir jq de novo
     geracao: number;
     esperando: boolean; // `consultar` em voo: só vale evento de geração nova
     rodando: boolean;
     fonte: string | null; // arquivo sobre o qual a consulta em curso roda
     original: string | null; // arquivo de onde veio o resultado aberto
     resultado: string | null; // temporário aberto agora
+    n: number; // resultados do que está aberto
+    titulo: string; // HTML: o que os resultados são
+    sub: string; // de onde vieram
     msg: string;
     erro: boolean;
   }
   const novo = (id: number): Estado => ({
-    id, filtro: "", rodado: "", geracao: 0, esperando: false, rodando: false, fonte: null, original: null, resultado: null, msg: "", erro: false,
+    id, filtro: "", rodado: "", ultimo: "", geracao: 0, esperando: false, rodando: false, fonte: null, original: null, resultado: null, n: 0, titulo: "", sub: "", msg: "", erro: false,
   });
   const estados = new Map<number, Estado>();
   let s: Estado | null = null; // o da aba ativa (null: aba vazia)
@@ -73,11 +89,19 @@ export function criarConsulta(form: HTMLFormElement, o: Opcoes) {
   function mostrar(e: Estado | null, msg: string, erro = false): void {
     if (e) Object.assign(e, { msg, erro });
     if (e !== s) return;
-    info.textContent = msg;
-    info.classList.toggle("err", erro);
-    campo.setAttribute("aria-invalid", String(erro));
+    const aberto = !!s?.resultado;
+    info.textContent = aberto && !s!.rodando && !erro ? t.consulta.resultados(s!.n, o.fmt(s!.n)) : "";
+    tituloEl.hidden = !aberto;
+    tituloEl.innerHTML = s?.titulo ?? "";
+    subEl.textContent = aberto ? s!.sub : "";
+    filtroBtn.hidden = !aberto;
+    filtroBtn.textContent = s?.rodado ?? "";
+    avisoEl.textContent = msg;
+    avisoEl.classList.toggle("err", erro);
     cancelarBtn.hidden = !s?.rodando;
     voltarBtn.hidden = !s || s.rodando || s.original === null;
+    marcarSalvo();
+    if (s) o.mudou(); // sem documento a tela ainda está sendo montada
   }
 
   // Filtros salvos. Armazenamento bloqueado: a lista fica só nesta execução.
@@ -96,11 +120,19 @@ export function criarConsulta(form: HTMLFormElement, o: Opcoes) {
     marcarSalvo();
   }
   function marcarSalvo(): void {
-    const salvo = filtros.includes(campo.value);
+    const filtro = s?.filtro ?? "";
+    const salvo = filtros.includes(filtro);
     salvarBtn.setAttribute("aria-pressed", String(salvo));
-    salvarBtn.disabled = !campo.value.trim();
+    salvarBtn.disabled = !filtro.trim();
     salvarBtn.title = salvo ? t.consulta.esquecer : t.consulta.salvar;
     salvarBtn.setAttribute("aria-label", salvarBtn.title);
+  }
+
+  /** "Estão nas linhas 3, 9 e 20." */
+  function frase(l: Lugar, n: number): string {
+    if (l.tipo === "linhas") return t.consulta.nasLinhas(n, l.linhas.length, emTexto(enumerar(l.linhas.map(o.fmt), t.consulta.e)));
+    if (l.tipo === "trecho") return t.consulta.noTrecho(o.fmt(l.de), o.fmt(l.ate));
+    return t.consulta.noArquivo(l.menos.map(([a, b]) => t.consulta.entre(o.fmt(a), o.fmt(b))).join(` ${t.consulta.e} `));
   }
 
   let espera: ReturnType<typeof setTimeout> | undefined;
@@ -110,9 +142,9 @@ export function criarConsulta(form: HTMLFormElement, o: Opcoes) {
     clearTimeout(espera);
     const e = s;
     const caminho = e?.original ?? o.aberto();
-    if (!e || !campo.value.trim() || !caminho) return;
-    if (aoVivo && campo.value === e.rodado && (e.rodando || e.resultado)) return;
-    Object.assign(e, { filtro: campo.value, rodado: campo.value, fonte: caminho, rodando: true, esperando: true });
+    if (!e || !e.filtro.trim() || !caminho) return;
+    if (aoVivo && e.filtro === e.rodado && (e.rodando || e.resultado)) return;
+    Object.assign(e, { rodado: e.filtro, fonte: caminho, rodando: true, esperando: true });
     mostrar(e, t.consulta.rodando);
     try {
       const g = await chamar<number>("consultar", { id: e.id, filtro: e.filtro, caminho, anonimizar: anonimizar() });
@@ -123,7 +155,7 @@ export function criarConsulta(form: HTMLFormElement, o: Opcoes) {
       if (!f) return mostrar(e, `${t.erro}: ${erroDoRust((x as { mensagem?: string }).mensagem ?? x)}`, true);
       mostrar(e, t.consulta.sintaxe(f.linha, f.coluna, f.mensagem), true);
       if (e !== s || aoVivo) return;
-      const i = indiceDe(campo.value, f.linha, f.coluna);
+      const i = indiceDe(e.filtro, f.linha, f.coluna);
       campo.focus();
       campo.setSelectionRange(i, i + Math.max(1, f.fim - f.inicio));
     } finally {
@@ -137,14 +169,15 @@ export function criarConsulta(form: HTMLFormElement, o: Opcoes) {
     if (p.cancelado || !p.arquivo) return mostrar(e, t.consulta.cancelada);
     e.original ??= e.fonte;
     e.resultado = p.arquivo;
+    const contagem = t.consulta.resultados(p.resultados, o.fmt(p.resultados));
+    Object.assign(e, { n: p.resultados, titulo: escAtributo(contagem), sub: "" });
     await o.abrir(p.arquivo, e.id);
     const erro = p.primeiro_erro;
     mostrar(
       e,
       [
-        t.consulta.resultados(p.resultados, o.fmt(p.resultados)),
         p.cortado ? t.consulta.cortada : "",
-        erro ? t.consulta.erros(o.fmt(p.erros), o.fmt(erro[0] + 1), erro[1]) : "",
+        erro ? t.consulta.erros(o.fmt(p.erros), o.fmt(erro[0] + 1), erro[1].startsWith("JSON inválido") ? t.consulta.jsonInvalido : erro[1]) : "",
       ].filter(Boolean).join(" · "),
     );
   }
@@ -152,11 +185,22 @@ export function criarConsulta(form: HTMLFormElement, o: Opcoes) {
   async function voltar(e: Estado): Promise<void> {
     const c = e.original;
     if (!c) return;
-    e.original = e.resultado = null;
+    Object.assign(e, { original: null, resultado: null, filtro: "", ultimo: e.rodado });
     mostrar(e, "");
     await o.abrir(c, e.id);
     void chamar("fechar_consulta", { id: e.id });
-    if (e === s) o.voltar();
+    if (e === s && document.activeElement !== campo) o.voltar();
+  }
+
+  /** Tira o filtro: cancela o que roda e volta ao arquivo. */
+  function limpar(): void {
+    clearTimeout(espera);
+    if (!s) return;
+    s.filtro = "";
+    if (s.original) return void voltar(s);
+    if (s.rodando) void chamar("fechar_consulta", { id: s.id });
+    s.rodando = false;
+    mostrar(s, "");
   }
 
   /** Cancelar não recebe `fim` (a geração já mudou); o resultado anterior, se aberto, foi apagado. */
@@ -167,34 +211,19 @@ export function criarConsulta(form: HTMLFormElement, o: Opcoes) {
     mostrar(e, t.consulta.cancelada);
   }
 
-  form.addEventListener("submit", (e) => {
-    e.preventDefault();
-    void rodar();
-  });
   salvarBtn.addEventListener("click", () => {
-    filtros = alternarFiltro(filtros, campo.value);
+    filtros = alternarFiltro(filtros, s?.filtro ?? "");
     try {
       localStorage.setItem(CHAVE_FILTROS, JSON.stringify(filtros));
     } catch {}
     desenharFiltros();
   });
-  campo.addEventListener("keydown", (e) => {
-    if (e.key !== "Escape") return;
-    e.preventDefault();
-    if (s?.rodando) void cancelar(s);
-    else o.voltar();
-  });
-  campo.addEventListener("input", () => {
-    if (campo.getAttribute("aria-invalid") === "true") mostrar(s, "");
-    marcarSalvo();
-    clearTimeout(espera);
-    if (campo.value.trim()) espera = setTimeout(() => void rodar(true), ESPERA);
-  });
   cancelarBtn.addEventListener("click", () => s && void cancelar(s));
   voltarBtn.addEventListener("click", () => s && void voltar(s));
+  filtroBtn.addEventListener("click", () => o.editar());
   anonBtn.addEventListener("click", () => {
     anonBtn.setAttribute("aria-pressed", String(!anonimizar()));
-    if (campo.value.trim()) void rodar(); // o resultado na tela era do outro modo
+    if (s?.filtro.trim()) void rodar(); // o resultado na tela era do outro modo
   });
 
   void listen<Andamento>("consulta", ({ payload: p }) => {
@@ -206,9 +235,8 @@ export function criarConsulta(form: HTMLFormElement, o: Opcoes) {
   });
 
   // Textos fixos.
-  form.setAttribute("aria-label", t.consulta.rotulo);
-  campo.placeholder = t.consulta.dica;
-  campo.setAttribute("aria-label", t.consulta.rotulo);
+  cab.setAttribute("aria-label", t.consulta.cabecalho);
+  filtroBtn.title = tecla(t.consulta.editar);
   cancelarBtn.textContent = t.consulta.cancelar;
   voltarBtn.textContent = t.consulta.voltar;
   anonBtn.title = t.consulta.anonimizar;
@@ -217,15 +245,61 @@ export function criarConsulta(form: HTMLFormElement, o: Opcoes) {
   mostrar(null, "");
 
   return {
-    focar(): void {
-      campo.focus();
-      campo.select();
+    filtro: () => s?.filtro ?? "",
+    invalido: () => !!s?.erro,
+    comResultado: () => !!s?.original,
+    rodar: () => void rodar(),
+    limpar,
+    /** O filtro mudou no campo: roda depois de uma pausa; vazio volta ao arquivo. */
+    digitar(filtro: string): void {
+      if (!s) return;
+      s.filtro = filtro;
+      if (s.erro) mostrar(s, "");
+      else marcarSalvo();
+      clearTimeout(espera);
+      espera = setTimeout(() => (filtro.trim() ? void rodar(true) : limpar()), ESPERA);
+    },
+    /** Entrou em jq sem filtro: começa pelo texto do campo ou pelo último usado, sem rodar. */
+    sugerir(texto: string): void {
+      if (!s) return;
+      s.filtro = texto || s.ultimo;
+      if (texto) this.digitar(texto);
+      else marcarSalvo();
+    },
+    esc(): void {
+      if (s?.rodando) void cancelar(s);
+      else o.voltar();
+    },
+    /** De que linhas vieram os resultados abertos no documento `id`. */
+    veio(id: number, origem: Origem | null): void {
+      const e = estados.get(id);
+      const onde = origem && lugar(origem);
+      if (!e?.resultado || !onde) return;
+      e.sub = frase(onde, e.n);
+      mostrar(e, e.msg, e.erro);
+    },
+    /** O relatório do resultado saiu: o título diz o que os resultados têm em comum. */
+    resumir(id: number, r: Relatorio): void {
+      const e = estados.get(id);
+      if (!e?.resultado || e.n < 2) return;
+      const n = o.fmt(e.n);
+      const p = r.problemas[0];
+      const unico = r.formatos.length === 1 && !r.formatos_mais && r.formatos[0].registros === e.n;
+      const html = (f: ReturnType<typeof par>) => f.map((x) => (x.dado ? `<code>${visivel(x.texto)}</code>` : escAtributo(x.texto))).join("");
+      if (p?.n === e.n) {
+        // O que marca o erro e o valor que mais conta sobre ele; a lista inteira está no Relatório.
+        const mais = [...p.juntos].sort((a, b) => b.valor.length - a.valor.length).slice(0, 1);
+        e.titulo = t.consulta.mesmoErro(n, html(enumerar([p, ...mais].map(par), t.consulta.e)));
+      }
+      else if (unico) e.titulo = t.consulta.mesmoFormato(n, html([dado(valorLido(r.formatos[0].valor))]));
+      else return;
+      mostrar(e, e.msg, e.erro);
     },
     /** Para o "Salvar como": o arquivo do usuário (o original, com resultado aberto) e o filtro
      * jq (o que gerou o resultado aberto, ou o do campo). */
     fonte(): { original: string | null; jq: string | null } {
       if (!s) return { original: null, jq: null };
-      const jq = (s.original ? s.rodado : campo.value).trim();
+      const jq = (s.original ? s.rodado : s.filtro).trim();
       return { original: s.original, jq: jq || null };
     },
     /** Um arquivo abriu no documento `id`: se não foi o resultado, a consulta dele deixa de valer. */
@@ -239,18 +313,15 @@ export function criarConsulta(form: HTMLFormElement, o: Opcoes) {
     /** Troca de aba: mostra a consulta do documento `id` (nova, se ainda não houver). */
     usar(id: number | null): void {
       clearTimeout(espera); // a pausa era da aba que sai
-      if (s) s.filtro = campo.value;
       if (id === null) s = null;
       else {
         if (!estados.has(id)) estados.set(id, novo(id));
         s = estados.get(id)!;
       }
-      campo.value = s?.filtro ?? "";
-      marcarSalvo();
       mostrar(s, s?.msg ?? "", s?.erro);
     },
-    /** Há filtro em uso na aba ativa (resultado aberto, rodando ou expressão no campo): a faixa fica. */
-    ativa: (): boolean => !!s && (s.original !== null || s.rodando || !!campo.value.trim()),
+    /** Há o que dizer na aba ativa (resultado aberto, rodando, erro ou aviso): o cabeçalho fica. */
+    ativa: (): boolean => !!s && (s.original !== null || s.rodando || !!s.msg),
     /** Aba fechada: esquece a consulta dela (o Rust apaga o temporário ao fechar o documento). */
     fechar: (id: number) => void estados.delete(id),
   };

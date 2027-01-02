@@ -1,0 +1,72 @@
+{
+  "unidade": "linha",
+  "total": 2000,
+  "registros": 2000,
+  "quebradas": {
+    "n": 0,
+    "linhas": [],
+    "motivos": []
+  },
+  "vazias": 0,
+  "primeira_vazia": null,
+  "campo_formato": null,
+  "indice_formato": null,
+  "formatos": [],
+  "formatos_mais": 0,
+  "problemas": [
+    {
+      "caminho": ".status",
+      "indice": 3,
+      "valor": "503",
+      "n": 60,
+      "linha": 1200,
+      "formato": null,
+      "juntos": [
+        {
+          "caminho": ".host",
+          "indice": 1,
+          "valor": "\"b\""
+        }
+      ],
+      "sem": {
+        "ini": 0,
+        "fim": 1199
+      },
+      "trecho": {
+        "faixa": {
+          "ini": 1188,
+          "fim": 1265
+        },
+        "n": 60,
+        "de": 60
+      }
+    }
+  ],
+  "trechos": [],
+  "segredos": {
+    "itens": [],
+    "mais": 0
+  },
+  "tipos_mistos": {
+    "itens": [],
+    "mais": 0
+  },
+  "numeros_como_texto": {
+    "itens": [],
+    "mais": 0
+  },
+  "datas_fora_iso": {
+    "itens": [],
+    "mais": 0
+  },
+  "quase_sempre": {
+    "itens": [],
+    "mais": 0
+  },
+  "nulos": {
+    "itens": [],
+    "mais": 0
+  },
+  "partes": [],
+  "partes_mais": 0
+}

@@ -131,6 +131,7 @@ pub fn varrer(
                     let (mut ruins, mut brancas) = (0, 0);
                     for (i, l) in linhas.iter().enumerate() {
                         if l.iter().all(|c| matches!(c, b' ' | b'\t' | b'\r')) {
+                            marcas[b * BLOCO + i].store(regua::VAZIA, Relaxed);
                             brancas += 1;
                         } else if validar(l).is_err()
                             || passa_da_profundidade(l, estrutura::PROFUNDIDADE_MAX).is_some()

@@ -36,7 +36,7 @@ As três linhas do CLI são a mediana de 5 rodadas do `medir.sh`, numa máquina 
 - **Árvore** virtualizada, com migalhas do caminho.
 - **Texto cru** com realce, sincronizado com a árvore.
 - **Tabela.** JSONL e listas de objetos viram colunas por caminho. Ordenar milhões de linhas leva cerca de 1 s. Dá para fixar e ocultar colunas e filtrar por campo ou por variante.
-- **Régua** do arquivo inteiro, por variante e com as linhas inválidas.
+- **Coluna** do arquivo inteiro à esquerda: formatos em camadas, linhas inválidas como cortes e achados da busca.
 - **Valores inteligentes:**
   - época e data ISO viram data;
   - cor mostra amostra;

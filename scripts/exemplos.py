@@ -239,8 +239,8 @@ GUIA = {
         "painel_de_entrada": "Início (⌘0) mostra tamanho, registros, campos e as linhas inválidas propositais deste arquivo.",
         "arvore": "⌘1. Setas andam e abrem; ← volta ao pai. O registro 3 tem 12 níveis de aninhamento; o 4, uma lista de 1.000 números.",
         "texto": "⌘2. Uma linha por registro, como está no arquivo. Clicar num valor abre a árvore nele.",
-        "regua": "A faixa à direita é o arquivo inteiro: cada cor é um valor de .tipo (veja a legenda) e as "
-        "marcas vermelhas são as linhas inválidas. Arraste ou clique para pular.",
+        "regua": "A coluna à esquerda é o arquivo inteiro: cada cor é um valor de .tipo (pare o mouse para ver) e os "
+        "cortes com número são as linhas inválidas. Arraste ou clique para pular.",
         "ir_para_linha": "Digite 1500 em Ir para linha.",
         "ver_formatado": "Selecione um registro e use Ver formatado para vê-lo indentado.",
         "copiar_caminho": "Selecione qualquer valor e use Copiar caminho.",

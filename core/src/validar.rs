@@ -61,7 +61,7 @@ pub struct Validacao {
 }
 
 impl Validacao {
-    fn combinar(mut self, o: Validacao) -> Validacao {
+    pub(crate) fn combinar(mut self, o: Validacao) -> Validacao {
         self.passam += o.passam;
         self.falham += o.falham;
         self.invalidas += o.invalidas;
@@ -72,7 +72,7 @@ impl Validacao {
         self
     }
 
-    fn conferir(&mut self, v: &jsonschema::Validator, linha: u64, b: &[u8]) {
+    pub(crate) fn conferir(&mut self, v: &jsonschema::Validator, linha: u64, b: &[u8]) {
         let cheio = self.falhas.len() >= MAX_FALHAS;
         let mut falha = |motivo: String| {
             if self.falhas.len() < MAX_FALHAS {

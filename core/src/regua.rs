@@ -1,8 +1,8 @@
-//! Régua do micronavegador: uma marca por registro (variante do discriminador ou inválida),
-//! reduzida a K baldes para desenhar.
+//! Coluna de solo: uma marca por registro (variante do discriminador, inválida ou vazia), somada
+//! em K faixas para desenhar. Num JSON único, o tamanho de cada parte do topo (`partes`).
 //!
 //! As marcas chegam em duas passadas sobre o mesmo vetor: `resumo::varrer` marca as inválidas
-//! e `colorir` pinta as variantes depois da inferência (`estrutura`).
+//! e as vazias, e `colorir` pinta as variantes depois da inferência (`estrutura`).
 
 use std::sync::atomic::{AtomicBool, AtomicU8, Ordering::Relaxed};
 
@@ -18,6 +18,8 @@ pub const NEUTRO: u8 = 0;
 pub const CORES: u8 = 4;
 /// As variantes além das `CORES` primeiras.
 pub const OUTROS: u8 = CORES + 1;
+/// Linha só de espaço: não é registro nem erro.
+pub const VAZIA: u8 = u8::MAX - 1;
 pub const INVALIDA: u8 = u8::MAX;
 
 /// Linhas por tarefa da 2ª passada.
@@ -102,7 +104,7 @@ pub fn colorir(
         }
         for (i, linha) in arquivo.janela(b * BLOCO, BLOCO).into_iter().enumerate() {
             let m = &marcas[b * BLOCO + i];
-            if m.load(Relaxed) == INVALIDA {
+            if m.load(Relaxed) >= VAZIA {
                 continue;
             }
             // `as_raw_str` vem com as aspas; a legenda guarda o texto sem elas.
@@ -119,46 +121,175 @@ pub fn colorir(
     !cancelar.load(Relaxed)
 }
 
-/// A régua em `k` baldes iguais (menos, se houver menos registros).
+/// A coluna em `k` faixas iguais (menos, se houver menos registros).
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
-pub struct Baldes {
-    /// Cor mais frequente entre as válidas do balde (`NEUTRO` se nenhuma tiver cor).
-    pub cores: Vec<u8>,
-    /// Baldes com inválidas: (balde, quantas, primeiro registro inválido).
+pub struct Camadas {
+    /// Registros de cada cor na faixa, de `NEUTRO` a `OUTROS`.
+    pub faixas: Vec<[u32; OUTROS as usize + 1]>,
+    /// Faixas com inválidas: (faixa, quantas, primeiro registro inválido).
     pub invalidas: Vec<(usize, usize, usize)>,
+    /// Faixas com linhas vazias, no mesmo formato.
+    pub vazias: Vec<(usize, usize, usize)>,
 }
 
-pub fn baldes(marcas: &[AtomicU8], k: usize) -> Baldes {
+pub fn camadas(marcas: &[AtomicU8], k: usize) -> Camadas {
     let n = marcas.len();
     let k = k.min(n);
-    let mut saida = Baldes {
-        cores: Vec::with_capacity(k),
+    let mut saida = Camadas {
+        faixas: Vec::with_capacity(k),
         invalidas: Vec::new(),
+        vazias: Vec::new(),
     };
     for b in 0..k {
         let (ini, fim) = (b * n / k, (b + 1) * n / k);
-        let mut conta = [0usize; OUTROS as usize + 1];
-        let (mut ruins, mut primeira) = (0, 0);
+        let mut conta = [0u32; OUTROS as usize + 1];
+        let (mut ruins, mut brancas) = ((0, 0), (0, 0));
         for (r, m) in marcas[ini..fim].iter().enumerate() {
-            match m.load(Relaxed) {
-                INVALIDA => {
-                    if ruins == 0 {
-                        primeira = ini + r;
-                    }
-                    ruins += 1;
+            let fora = match m.load(Relaxed) {
+                INVALIDA => &mut ruins,
+                VAZIA => &mut brancas,
+                c => {
+                    conta[c as usize] += 1;
+                    continue;
                 }
-                c => conta[c as usize] += 1,
+            };
+            if fora.0 == 0 {
+                fora.1 = ini + r;
             }
+            fora.0 += 1;
         }
-        let cor = (1..=OUTROS).max_by_key(|&c| (conta[c as usize], u8::MAX - c));
-        saida
-            .cores
-            .push(cor.filter(|&c| conta[c as usize] > 0).unwrap_or(NEUTRO));
-        if ruins > 0 {
-            saida.invalidas.push((b, ruins, primeira));
+        saida.faixas.push(conta);
+        for (lista, (quantas, primeira)) in
+            [(&mut saida.invalidas, ruins), (&mut saida.vazias, brancas)]
+        {
+            if quantas > 0 {
+                lista.push((b, quantas, primeira));
+            }
         }
     }
     saida
+}
+
+/// Parte do topo de um JSON único, na ordem do arquivo.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+pub struct Parte {
+    /// A chave (objeto) ou o intervalo de itens (lista, `0–99`); `None` no grupo de chaves pequenas.
+    pub nome: Option<String>,
+    /// Chaves ou itens reunidos aqui.
+    pub n: u64,
+    /// Onde começa o primeiro valor: a linha do arquivo e o byte dentro dela (ver `revelar`).
+    pub linha: u64,
+    pub byte: u64,
+    pub bytes: u64,
+}
+
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize)]
+pub struct Partes {
+    pub partes: Vec<Parte>,
+    /// O JSON quebrou no meio: bytes do último valor lido até o fim do arquivo.
+    pub resto: u64,
+}
+
+/// Chave com menos que 1/`PEQUENA` do arquivo não ganha camada própria.
+const PEQUENA: u64 = 25;
+/// Uma lista vira cerca de `GRUPOS` camadas de itens vizinhos, de tamanho parecido.
+const GRUPOS: u64 = 8;
+const NOME_MAX: usize = 80;
+
+/// Reparte um JSON único pelo tamanho das partes do topo. Uma leitura só, sem guardar os itens:
+/// o resultado tem no máximo umas 50 partes, seja qual for o arquivo. `None` se cancelada.
+pub fn partes(arquivo: &ArquivoLinhas, cancelar: &AtomicBool) -> Option<Partes> {
+    let dados = arquivo.bytes();
+    let total = dados.len() as u64;
+    let corpo = dados.strip_prefix(b"\xef\xbb\xbf").unwrap_or(dados);
+    let inicio = corpo.iter().find(|c| !c.is_ascii_whitespace()).copied();
+    let mut saida = Partes::default();
+    let mut fim = 0;
+    let mut quebrou = false;
+    // `as_raw_str` é um pedaço de `dados`: a posição sai do endereço.
+    let onde = |cru: &str| (cru.as_ptr() as usize).saturating_sub(dados.as_ptr() as usize) as u64;
+    let ps = &mut saida.partes;
+    match inicio {
+        Some(b'{') => {
+            for r in sonic_rs::to_object_iter(corpo) {
+                if cancelar.load(Relaxed) {
+                    return None;
+                }
+                let Ok((chave, v)) = r else {
+                    quebrou = true;
+                    break;
+                };
+                let cru = v.as_raw_str();
+                let (byte, bytes) = (onde(cru), cru.len() as u64);
+                fim = byte + bytes;
+                let grande = bytes * PEQUENA >= total;
+                match ps.last_mut().filter(|p| !grande && p.nome.is_none()) {
+                    Some(p) => {
+                        p.n += 1;
+                        p.bytes += bytes;
+                    }
+                    None => ps.push(Parte {
+                        nome: grande.then(|| chave.chars().take(NOME_MAX).collect()),
+                        n: 1,
+                        linha: 0,
+                        byte,
+                        bytes,
+                    }),
+                }
+            }
+        }
+        Some(b'[') => {
+            let mut i = 0u64;
+            for r in sonic_rs::to_array_iter(corpo) {
+                if cancelar.load(Relaxed) {
+                    return None;
+                }
+                let Ok(v) = r else {
+                    quebrou = true;
+                    break;
+                };
+                let cru = v.as_raw_str();
+                let (byte, bytes) = (onde(cru), cru.len() as u64);
+                fim = byte + bytes;
+                match ps.last_mut().filter(|p| p.bytes * GRUPOS < total) {
+                    Some(p) => {
+                        p.n += 1;
+                        p.bytes += bytes;
+                    }
+                    None => ps.push(Parte {
+                        nome: None,
+                        n: 1,
+                        linha: 0,
+                        byte,
+                        bytes,
+                    }),
+                }
+                i += 1;
+            }
+            let mut de = 0;
+            for p in ps.iter_mut() {
+                let ate = de + p.n - 1;
+                p.nome = Some(if p.n == 1 {
+                    de.to_string()
+                } else {
+                    format!("{de}–{ate}")
+                });
+                de = ate + 1;
+            }
+            debug_assert_eq!(de, i);
+        }
+        _ => {}
+    }
+    if quebrou {
+        saida.resto = total - fim;
+    }
+    for p in &mut saida.partes {
+        if let Some((linha, inicio)) = arquivo.linha_do_byte(p.byte as usize) {
+            p.linha = linha as u64;
+            p.byte -= inicio as u64;
+        }
+    }
+    Some(saida)
 }
 
 /// Marcas de `quantidade` registros a partir de `inicio` (o ponto de cor ao lado de cada um).
@@ -200,7 +331,7 @@ mod testes {
     }
 
     fn dados() -> Vec<u8> {
-        // 6 tipos (frequências 6, 5, 4, 3, 2, 1), uma inválida e uma vazia (neutra, não inválida).
+        // 6 tipos (frequências 6, 5, 4, 3, 2, 1), uma inválida e uma vazia.
         let mut d = Vec::new();
         for (tipo, n) in [("f", 1), ("e", 2), ("d", 3), ("c", 4), ("b", 5), ("a", 6)] {
             for i in 0..n {
@@ -224,16 +355,92 @@ mod testes {
         assert_eq!(&todas[..3], &[OUTROS, OUTROS, OUTROS]); // f, e, e
         assert_eq!(todas[3], 4); // primeiro d
         assert_eq!(todas[20], 1); // último a
-        assert_eq!(&todas[21..], &[INVALIDA, NEUTRO]);
+        assert_eq!(&todas[21..], &[INVALIDA, VAZIA]);
     }
 
     #[test]
-    fn baldes_com_cor_dominante_e_inválidas() {
+    fn camadas_com_a_mistura_de_cada_faixa() {
         let (_, m) = regua(&dados());
-        let b = baldes(&m, 2);
-        assert_eq!(b.cores, [3, 1]); // 0..11: c ganha de d (4 x 3); 11..23: a
-        assert_eq!(b.invalidas, [(1, 1, 21)]);
-        assert_eq!(baldes(&m, 1000).cores.len(), 23);
+        let c = camadas(&m, 2);
+        // 0..11: f e e e (outros), d d d, c c c c, b; 11..23: b b b b, a a a a a a, inválida, vazia.
+        assert_eq!(c.faixas, [[0, 0, 1, 4, 3, 3], [0, 6, 4, 0, 0, 0]]);
+        assert_eq!(c.invalidas, [(1, 1, 21)]);
+        assert_eq!(c.vazias, [(1, 1, 22)]);
+        assert_eq!(camadas(&m, 1000).faixas.len(), 23);
+        assert!(camadas(&[], 10).faixas.is_empty());
+    }
+
+    fn repartir(d: &str) -> Partes {
+        partes(&arquivo(d.as_bytes()), &AtomicBool::new(false)).unwrap()
+    }
+
+    #[test]
+    fn partes_do_objeto_na_ordem_do_arquivo() {
+        let d = format!(
+            "\u{feff}{{\"v\":1,\"w\":2, \"grande\": [{}1],\n\"x\":3,\"texto\":\"{}\"}}",
+            "1,".repeat(100),
+            "é".repeat(50)
+        );
+        let p = repartir(&d);
+        let nomes: Vec<_> = p.partes.iter().map(|p| (p.nome.as_deref(), p.n)).collect();
+        assert_eq!(
+            nomes,
+            [
+                (None, 2),
+                (Some("grande"), 1),
+                (None, 1),
+                (Some("texto"), 1)
+            ]
+        );
+        assert_eq!(p.resto, 0);
+        let a = arquivo(d.as_bytes());
+        for (i, linha, c) in [(0, 0, b'1'), (1, 0, b'['), (2, 1, b'3'), (3, 1, b'"')] {
+            let onde = &p.partes[i];
+            assert_eq!(onde.linha, linha);
+            assert_eq!(a.linha_crua(linha as usize)[onde.byte as usize], c);
+        }
+        assert_eq!(p.partes[1].bytes, 203);
+    }
+
+    #[test]
+    fn a_parte_abre_o_valor_na_arvore() {
+        let abrir = |d: String| {
+            let a = arquivo(d.as_bytes());
+            let p = partes(&a, &AtomicBool::new(false))
+                .unwrap()
+                .partes
+                .remove(1);
+            crate::Arvore::new(a).revelar(p.linha as usize, p.byte as usize)
+        };
+        for bom in ["", "\u{feff}"] {
+            // Numa linha: 0 é o documento, 1 é `a`, 2 é `b`.
+            let d = format!("{bom}{{\"a\": [1, 2, 3], \"b\": {{\"c\": 1}}}}\n");
+            assert_eq!(abrir(d), Some(2), "{bom:?}");
+            // Em várias, a árvore mostra linha a linha: vai para a linha de `b`.
+            let d = format!("{bom}{{\n  \"a\": [1, 2, 3],\n  \"b\": {{\"c\": 1}}\n}}\n");
+            assert_eq!(abrir(d), Some(2), "{bom:?}");
+        }
+    }
+
+    #[test]
+    fn partes_da_lista_em_grupos_de_itens() {
+        let itens: Vec<String> = (0..1000).map(|i| format!("{{\"i\":{i}}}")).collect();
+        let p = repartir(&format!("[{}]", itens.join(","))).partes;
+        assert!((7..=9).contains(&p.len()), "{}", p.len());
+        assert!(p[0].nome.as_deref().unwrap().starts_with("0–"));
+        assert!(p.last().unwrap().nome.as_deref().unwrap().ends_with("999"));
+        assert_eq!(p.iter().map(|p| p.n).sum::<u64>(), 1000);
+    }
+
+    #[test]
+    fn partes_de_json_quebrado_vazio_e_valor_solto() {
+        let p = repartir("{\"a\":[1,2,3],\"b\":[1,2");
+        assert_eq!(p.partes.len(), 1);
+        assert_eq!(p.resto, 9);
+        for d in ["", "  ", "42", "{}", "[]"] {
+            assert_eq!(repartir(d), Partes::default(), "{d:?}");
+        }
+        assert_eq!(partes(&arquivo(b"[1]"), &AtomicBool::new(true)), None);
     }
 
     #[test]

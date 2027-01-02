@@ -1,0 +1,141 @@
+{
+  "valor": "guia",
+  "registros": 1,
+  "campos": [
+    {
+      "caminho": ".titulo",
+      "indice": 2,
+      "exclusivo": true,
+      "regular": true,
+      "tipo": "texto",
+      "inteiro": false,
+      "extremos": null,
+      "valores": [
+        [
+          "\"Vitrine do Jasão\"",
+          1
+        ]
+      ]
+    },
+    {
+      "caminho": ".sobre",
+      "indice": 3,
+      "exclusivo": true,
+      "regular": true,
+      "tipo": "texto",
+      "inteiro": false,
+      "extremos": null,
+      "valores": []
+    },
+    {
+      "caminho": ".experimente.painel_de_entrada",
+      "indice": 5,
+      "exclusivo": true,
+      "regular": true,
+      "tipo": "texto",
+      "inteiro": false,
+      "extremos": null,
+      "valores": []
+    },
+    {
+      "caminho": ".experimente.arvore",
+      "indice": 6,
+      "exclusivo": true,
+      "regular": true,
+      "tipo": "texto",
+      "inteiro": false,
+      "extremos": null,
+      "valores": []
+    },
+    {
+      "caminho": ".experimente.texto",
+      "indice": 7,
+      "exclusivo": true,
+      "regular": true,
+      "tipo": "texto",
+      "inteiro": false,
+      "extremos": null,
+      "valores": []
+    },
+    {
+      "caminho": ".experimente.regua",
+      "indice": 8,
+      "exclusivo": true,
+      "regular": true,
+      "tipo": "texto",
+      "inteiro": false,
+      "extremos": null,
+      "valores": []
+    },
+    {
+      "caminho": ".experimente.ir_para_linha",
+      "indice": 9,
+      "exclusivo": true,
+      "regular": true,
+      "tipo": "texto",
+      "inteiro": false,
+      "extremos": null,
+      "valores": [
+        [
+          "\"Digite 1500 em Ir para linha.\"",
+          1
+        ]
+      ]
+    },
+    {
+      "caminho": ".experimente.ver_formatado",
+      "indice": 10,
+      "exclusivo": true,
+      "regular": true,
+      "tipo": "texto",
+      "inteiro": false,
+      "extremos": null,
+      "valores": []
+    },
+    {
+      "caminho": ".experimente.copiar_caminho",
+      "indice": 11,
+      "exclusivo": true,
+      "regular": true,
+      "tipo": "texto",
+      "inteiro": false,
+      "extremos": null,
+      "valores": []
+    }
+  ],
+  "campos_mais": 0,
+  "segredos": {
+    "itens": [],
+    "mais": 0
+  },
+  "tipos_mistos": {
+    "itens": [],
+    "mais": 0
+  },
+  "numeros_como_texto": {
+    "itens": [],
+    "mais": 0
+  },
+  "datas_fora_iso": {
+    "itens": [],
+    "mais": 0
+  },
+  "quase_sempre": {
+    "itens": [],
+    "mais": 0
+  },
+  "nulos": {
+    "itens": [],
+    "mais": 0
+  },
+  "codigo": {
+    "zod": "import { z } from \"zod\";\n\nexport const Guia = z.object({\n  tipo: z.literal(\"guia\"),\n  titulo: z.string(),\n  sobre: z.string(),\n  experimente: z.object({\n    painel_de_entrada: z.string(),\n    arvore: z.string(),\n    texto: z.string(),\n    regua: z.string(),\n    ir_para_linha: z.string(),\n    ver_formatado: z.string(),\n    copiar_caminho: z.string(),\n    busca: z.array(z.object({\n      buscar: z.string(),\n      acha: z.string(),\n    })),\n    busca_regex: z.array(z.object({\n      regex: z.string(),\n      acha: z.string(),\n    })),\n    consulta_jq: z.array(z.object({\n      jq: z.string(),\n      faz: z.string(),\n    })),\n    caminhos: z.array(z.object({\n      valor: z.string(),\n      jq: z.string().optional(),\n      pointer: z.string().optional(),\n    })),\n  }),\n});\n\nexport type Guia = z.infer<typeof Guia>;\n",
+    "schema": "{\n  \"$schema\": \"https://json-schema.org/draft/2020-12/schema\",\n  \"title\": \"Guia\",\n  \"type\": \"object\",\n  \"properties\": {\n    \"tipo\": {\n      \"const\": \"guia\"\n    },\n    \"titulo\": {\n      \"type\": \"string\"\n    },\n    \"sobre\": {\n      \"type\": \"string\"\n    },\n    \"experimente\": {\n      \"type\": \"object\",\n      \"properties\": {\n        \"painel_de_entrada\": {\n          \"type\": \"string\"\n        },\n        \"arvore\": {\n          \"type\": \"string\"\n        },\n        \"texto\": {\n          \"type\": \"string\"\n        },\n        \"regua\": {\n          \"type\": \"string\"\n        },\n        \"ir_para_linha\": {\n          \"type\": \"string\"\n        },\n        \"ver_formatado\": {\n          \"type\": \"string\"\n        },\n        \"copiar_caminho\": {\n          \"type\": \"string\"\n        },\n        \"busca\": {\n          \"type\": \"array\",\n          \"items\": {\n            \"type\": \"object\",\n            \"properties\": {\n              \"buscar\": {\n                \"type\": \"string\"\n              },\n              \"acha\": {\n                \"type\": \"string\"\n              }\n            },\n            \"required\": [\"buscar\", \"acha\"]\n          }\n        },\n        \"busca_regex\": {\n          \"type\": \"array\",\n          \"items\": {\n            \"type\": \"object\",\n            \"properties\": {\n              \"regex\": {\n                \"type\": \"string\"\n              },\n              \"acha\": {\n                \"type\": \"string\"\n              }\n            },\n            \"required\": [\"regex\", \"acha\"]\n          }\n        },\n        \"consulta_jq\": {\n          \"type\": \"array\",\n          \"items\": {\n            \"type\": \"object\",\n            \"properties\": {\n              \"jq\": {\n                \"type\": \"string\"\n              },\n              \"faz\": {\n                \"type\": \"string\"\n              }\n            },\n            \"required\": [\"jq\", \"faz\"]\n          }\n        },\n        \"caminhos\": {\n          \"type\": \"array\",\n          \"items\": {\n            \"type\": \"object\",\n            \"properties\": {\n              \"valor\": {\n                \"type\": \"string\"\n              },\n              \"jq\": {\n                \"type\": \"string\"\n              },\n              \"pointer\": {\n                \"type\": \"string\"\n              }\n            },\n            \"required\": [\"valor\"]\n          }\n        }\n      },\n      \"required\": [\"painel_de_entrada\", \"arvore\", \"texto\", \"regua\", \"ir_para_linha\", \"ver_formatado\", \"copiar_caminho\", \"busca\", \"busca_regex\", \"consulta_jq\", \"caminhos\"]\n    }\n  },\n  \"required\": [\"tipo\", \"titulo\", \"sobre\", \"experimente\"]\n}\n",
+    "ts": "export type Guia = {\n  tipo: \"guia\";\n  titulo: string;\n  sobre: string;\n  experimente: {\n    painel_de_entrada: string;\n    arvore: string;\n    texto: string;\n    regua: string;\n    ir_para_linha: string;\n    ver_formatado: string;\n    copiar_caminho: string;\n    busca: Array<{\n      buscar: string;\n      acha: string;\n    }>;\n    busca_regex: Array<{\n      regex: string;\n      acha: string;\n    }>;\n    consulta_jq: Array<{\n      jq: string;\n      faz: string;\n    }>;\n    caminhos: Array<{\n      valor: string;\n      jq?: string;\n      pointer?: string;\n    }>;\n  };\n};\n"
+  },
+  "conferencia": {
+    "passam": 1,
+    "falham": 0,
+    "recusados": 0
+  }
+}

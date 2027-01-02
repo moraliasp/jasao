@@ -1,0 +1,55 @@
+{
+  "unidade": "registro",
+  "total": 2,
+  "registros": 2,
+  "quebradas": {
+    "n": 1,
+    "linhas": [
+      {
+        "linha": 2,
+        "coluna": 5,
+        "motivo": "falta_dois_pontos"
+      }
+    ],
+    "motivos": [
+      [
+        "falta_dois_pontos",
+        1
+      ]
+    ]
+  },
+  "vazias": 0,
+  "primeira_vazia": null,
+  "campo_formato": null,
+  "indice_formato": null,
+  "formatos": [],
+  "formatos_mais": 0,
+  "problemas": [],
+  "trechos": [],
+  "segredos": {
+    "itens": [],
+    "mais": 0
+  },
+  "tipos_mistos": {
+    "itens": [],
+    "mais": 0
+  },
+  "numeros_como_texto": {
+    "itens": [],
+    "mais": 0
+  },
+  "datas_fora_iso": {
+    "itens": [],
+    "mais": 0
+  },
+  "quase_sempre": {
+    "itens": [],
+    "mais": 0
+  },
+  "nulos": {
+    "itens": [],
+    "mais": 0
+  },
+  "partes": [],
+  "partes_mais": 0
+}

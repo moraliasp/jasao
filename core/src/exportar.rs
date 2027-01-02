@@ -415,15 +415,18 @@ fn schema_objeto(c: &[Campo], op: Opcoes) -> J {
 
 /// JSON Schema 2020-12 de um registro.
 pub fn schema(r: &Resumo, op: Opcoes) -> String {
-    let f = modelo(r, op);
+    imprimir_schema(&modelo(r, op), "Registro", op)
+}
+
+fn imprimir_schema(f: &Forma, nome: &str, op: Opcoes) -> String {
     let cabeca = vec![
         (
             "$schema",
             txt("https://json-schema.org/draft/2020-12/schema"),
         ),
-        ("title", txt("Registro")),
+        ("title", txt(nome)),
     ];
-    let j = match schema_forma(&f, op) {
+    let j = match schema_forma(f, op) {
         J::Obj(mut v) => {
             let mut c = cabeca;
             c.append(&mut v);
@@ -524,9 +527,13 @@ fn zod_objeto(c: &[Campo], nivel: usize, op: Opcoes) -> String {
 
 /// Módulo TypeScript com o Zod 4 de um registro.
 pub fn zod(r: &Resumo, op: Opcoes) -> String {
+    imprimir_zod(&modelo(r, op), "Registro", op)
+}
+
+fn imprimir_zod(f: &Forma, nome: &str, op: Opcoes) -> String {
     format!(
-        "import {{ z }} from \"zod\";\n\nexport const Registro = {};\n\nexport type Registro = z.infer<typeof Registro>;\n",
-        zod_forma(&modelo(r, op), 0, op)
+        "import {{ z }} from \"zod\";\n\nexport const {nome} = {};\n\nexport type {nome} = z.infer<typeof {nome}>;\n",
+        zod_forma(f, 0, op)
     )
 }
 
@@ -606,8 +613,70 @@ pub fn tipos(r: &Resumo, op: Opcoes) -> String {
         numero: false,
         ..op
     };
-    let t = ts_forma(&modelo(r, op), 0);
+    imprimir_tipos(&modelo(r, op), "Registro")
+}
+
+fn imprimir_tipos(f: &Forma, nome: &str) -> String {
+    let t = ts_forma(f, 0);
     // A união começa com quebra de linha (`\n  | {`): sem espaço antes.
     let sep = if t.starts_with('\n') { "" } else { " " };
-    format!("export type Registro ={sep}{t};\n")
+    format!("export type {nome} ={sep}{t};\n")
+}
+
+// ---------------------------------------------------------------------------------------------
+// Um formato só.
+
+/// O código de um formato do arquivo, nos três jeitos de copiar.
+#[derive(Debug, Clone, Default, PartialEq, Eq, serde::Serialize)]
+pub struct Codigo {
+    pub zod: String,
+    pub schema: String,
+    pub ts: String,
+}
+
+/// `r` só com os registros do formato; `campo` e `valor`, crus, são o que o separa dos outros e
+/// viram o único literal do código.
+pub fn do_formato(r: &Resumo, campo: &[u8], valor: &[u8]) -> Codigo {
+    let op = Opcoes::default();
+    let mut f = forma(&r.raiz, op);
+    // Campo de segredo: o literal seria o valor mascarado, que não é o do arquivo.
+    if let [Alt::Objeto(campos)] = &mut f.alts[..]
+        && !chave_de_segredo(campo)
+        && let (Some(k), Some(v)) = (decodificar(campo), decodificar(valor))
+        && let Some(c) = campos.iter_mut().find(|c| c.nome == k)
+    {
+        c.forma.alts = vec![Alt::Literal(aspas(&v))];
+    }
+    let nome = nome_do_tipo(valor);
+    Codigo {
+        zod: imprimir_zod(&f, &nome, op),
+        schema: imprimir_schema(&f, &nome, op),
+        ts: imprimir_tipos(&f, &nome),
+    }
+}
+
+/// `pedido_pago` vira `PedidoPago`. Só letra e número ASCII entram no código; o que não dá nome
+/// (acento, começo com número, nome que o TypeScript já usa) fica `Registro`.
+fn nome_do_tipo(valor: &[u8]) -> String {
+    let usados = [
+        "", "Array", "Boolean", "Date", "Function", "Number", "Object", "Record", "String",
+        "Symbol",
+    ];
+    let nome: String = valor
+        .split(|c| !c.is_ascii_alphanumeric())
+        .filter(|p| !p.is_empty())
+        .map(|p| {
+            format!(
+                "{}{}",
+                char::from(p[0].to_ascii_uppercase()),
+                String::from_utf8_lossy(&p[1..])
+            )
+        })
+        .collect();
+    let serve = valor.is_ascii()
+        && !valor.contains(&b'\\')
+        && nome.len() <= 40
+        && nome.starts_with(|c: char| c.is_ascii_alphabetic())
+        && !usados.contains(&&*nome);
+    if serve { nome } else { "Registro".into() }
 }

@@ -1,5 +1,5 @@
 // Busca no arquivo inteiro. O Rust varre em 2º plano (`buscar`) e guarda os achados; aqui ficam
-// a barra, a contagem e qual achado é o atual. O realce pede só os achados da janela visível.
+// as opções, a contagem e qual achado é o atual. O realce pede só os achados da janela visível.
 // Cada documento (aba) tem a sua busca: termo, opções, contagem e achado atual.
 import { listen } from "@tauri-apps/api/event";
 import { chamar } from "./doc";
@@ -35,16 +35,15 @@ export interface Opcoes {
   ir(registro: number, byte: number): Promise<void>;
   /** Achados ou atual mudaram: redesenhar realce e régua. */
   mudou(): void;
-  /** Esc no campo: foco de volta à visão. */
+  /** Esc: foco de volta à visão. */
   voltar(): void;
   fmt(n: number): string;
 }
 
 export function criarBusca(form: HTMLFormElement, o: Opcoes) {
-  const campo = form.querySelector<HTMLInputElement>("input")!;
   const caixa = form.querySelector<HTMLButtonElement>("[data-caixa]")!;
   const regex = form.querySelector<HTMLButtonElement>("[data-regex]")!;
-  const info = form.querySelector<HTMLElement>(".info")!;
+  const info = form.querySelector<HTMLElement>("[data-info=texto]")!;
   const anteriorBtn = form.querySelector<HTMLButtonElement>("[data-anterior]")!;
   const proximoBtn = form.querySelector<HTMLButtonElement>("[data-proximo]")!;
 
@@ -59,7 +58,7 @@ export function criarBusca(form: HTMLFormElement, o: Opcoes) {
     info.classList.toggle("err", erro !== "");
     info.textContent =
       erro ? erro
-      : !campo.value ? ""
+      : !s.termo ? ""
       : !e ? t.busca.buscando
       : e.fim && !e.achados ? t.busca.nenhum
       : [
@@ -74,7 +73,7 @@ export function criarBusca(form: HTMLFormElement, o: Opcoes) {
     clearTimeout(espera);
     espera = undefined;
     const e = s; // a resposta vale para este documento, mesmo que a aba mude no meio
-    Object.assign(e, { termo: campo.value, atual: -1, janela: null, erro: "", andamento: null, esperando: true });
+    Object.assign(e, { atual: -1, janela: null, erro: "", andamento: null, esperando: true });
     mostrarInfo();
     try {
       const g = await chamar<number>("buscar", { padrao: e.termo, regex: e.regex, ignorarCaixa: !e.caixa });
@@ -119,33 +118,12 @@ export function criarBusca(form: HTMLFormElement, o: Opcoes) {
     if (e === s) o.mudou();
   }
 
-  campo.addEventListener("input", () => {
-    clearTimeout(espera);
-    espera = window.setTimeout(() => void buscar(), ESPERA);
-  });
-  campo.addEventListener("keydown", (e) => {
-    if (e.key === "Escape") {
-      e.preventDefault();
-      o.voltar();
-    }
-  });
-  form.addEventListener("submit", (e) => {
-    e.preventDefault();
-    void ir(1);
-  });
-  // Enter envia o form; Shift+Enter não envia em todo WebView, então vai aqui.
-  campo.addEventListener("keydown", (e) => {
-    if (e.key === "Enter" && e.shiftKey) {
-      e.preventDefault();
-      void ir(-1);
-    }
-  });
   for (const b of [caixa, regex])
     b.addEventListener("click", () => {
       b.setAttribute("aria-pressed", String(!ligado(b)));
       s.caixa = ligado(caixa);
       s.regex = ligado(regex);
-      if (campo.value) void buscar();
+      if (s.termo) void buscar();
     });
   anteriorBtn.addEventListener("click", () => void ir(-1));
   proximoBtn.addEventListener("click", () => void ir(1));
@@ -162,9 +140,6 @@ export function criarBusca(form: HTMLFormElement, o: Opcoes) {
   });
 
   // Textos fixos.
-  form.setAttribute("aria-label", t.busca.rotulo);
-  campo.placeholder = t.busca.dica;
-  campo.setAttribute("aria-label", t.busca.rotulo);
   caixa.setAttribute("aria-label", t.busca.caixa);
   caixa.title = t.busca.caixa;
   regex.setAttribute("aria-label", t.busca.regex);
@@ -176,15 +151,22 @@ export function criarBusca(form: HTMLFormElement, o: Opcoes) {
   mostrarInfo();
 
   return {
-    focar(): void {
-      campo.focus();
-      campo.select();
+    termo: () => s.termo,
+    regex: () => s.regex,
+    esc: () => o.voltar(),
+    /** O termo mudou no campo: busca depois de uma pausa. */
+    digitar(termo: string): void {
+      if (termo === s.termo) return;
+      s.termo = termo;
+      clearTimeout(espera);
+      espera = window.setTimeout(() => void buscar(), ESPERA);
+      if (!termo) mostrarInfo();
     },
     proximo: () => ir(1),
     anterior: () => ir(-1),
-    /** Arquivo novo no documento ativo: o Rust já limpou a busca; refaz com o termo do campo. */
+    /** Arquivo novo no documento ativo: o Rust já limpou a busca; refaz com o mesmo termo. */
     reabrir(): void {
-      if (campo.value) void buscar();
+      if (s.termo) void buscar();
       else {
         Object.assign(s, { andamento: null, janela: null, atual: -1 });
         mostrarInfo();
@@ -193,13 +175,11 @@ export function criarBusca(form: HTMLFormElement, o: Opcoes) {
     /** Troca de aba: mostra a busca do documento `id` (nova, se ainda não houver). */
     usar(id: number | null): void {
       if (espera !== undefined) void buscar(); // termo digitado ainda sem busca: vale para a aba que sai
-      s.termo = campo.value;
       if (id === null) s = novo();
       else {
         const e = estados.get(id) ?? novo();
         estados.set(id, (s = e));
       }
-      campo.value = s.termo;
       caixa.setAttribute("aria-pressed", String(s.caixa));
       regex.setAttribute("aria-pressed", String(s.regex));
       mostrarInfo();

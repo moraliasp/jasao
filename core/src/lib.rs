@@ -3,6 +3,7 @@
 pub mod arvore;
 pub mod busca;
 pub mod caminho;
+pub mod capitulo;
 pub mod compactado;
 pub mod consulta;
 pub mod csv;
@@ -20,7 +21,9 @@ pub mod linhas;
 pub mod mascara;
 pub mod memoria;
 pub mod perfil;
+pub mod prova;
 pub mod regua;
+pub mod relatorio;
 pub mod resumo;
 pub mod tabela;
 pub mod texto;
@@ -28,6 +31,7 @@ pub mod transformar;
 pub mod url;
 pub mod validar;
 pub mod valores;
+pub mod versoes;
 pub mod vivo;
 
 pub use arvore::Arvore;

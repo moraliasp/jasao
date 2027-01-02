@@ -1,0 +1,128 @@
+{
+  "valor": "evento",
+  "registros": 440,
+  "campos": [
+    {
+      "caminho": ".momento",
+      "indice": 92,
+      "exclusivo": false,
+      "regular": true,
+      "tipo": "texto",
+      "inteiro": false,
+      "extremos": null,
+      "valores": []
+    },
+    {
+      "caminho": ".nivel",
+      "indice": 93,
+      "exclusivo": true,
+      "regular": true,
+      "tipo": "texto",
+      "inteiro": false,
+      "extremos": null,
+      "valores": [
+        [
+          "\"info\"",
+          275
+        ],
+        [
+          "\"aviso\"",
+          56
+        ],
+        [
+          "\"debug\"",
+          55
+        ],
+        [
+          "\"erro\"",
+          54
+        ]
+      ]
+    },
+    {
+      "caminho": ".servico",
+      "indice": 94,
+      "exclusivo": true,
+      "regular": true,
+      "tipo": "texto",
+      "inteiro": false,
+      "extremos": null,
+      "valores": [
+        [
+          "\"entrega\"",
+          111
+        ],
+        [
+          "\"fila\"",
+          110
+        ],
+        [
+          "\"catalogo\"",
+          110
+        ],
+        [
+          "\"cobranca\"",
+          109
+        ]
+      ]
+    },
+    {
+      "caminho": ".mensagem",
+      "indice": 95,
+      "exclusivo": true,
+      "regular": true,
+      "tipo": "texto",
+      "inteiro": false,
+      "extremos": null,
+      "valores": []
+    },
+    {
+      "caminho": ".erro.codigo",
+      "indice": 122,
+      "exclusivo": true,
+      "regular": true,
+      "tipo": "numero",
+      "inteiro": true,
+      "extremos": [
+        "501",
+        "501"
+      ],
+      "valores": []
+    }
+  ],
+  "campos_mais": 0,
+  "segredos": {
+    "itens": [],
+    "mais": 0
+  },
+  "tipos_mistos": {
+    "itens": [],
+    "mais": 0
+  },
+  "numeros_como_texto": {
+    "itens": [],
+    "mais": 0
+  },
+  "datas_fora_iso": {
+    "itens": [],
+    "mais": 0
+  },
+  "quase_sempre": {
+    "itens": [],
+    "mais": 0
+  },
+  "nulos": {
+    "itens": [],
+    "mais": 0
+  },
+  "codigo": {
+    "zod": "import { z } from \"zod\";\n\nexport const Evento = z.object({\n  tipo: z.literal(\"evento\"),\n  momento: z.string(),\n  nivel: z.string(),\n  servico: z.string(),\n  mensagem: z.string(),\n  erro: z.object({\n    codigo: z.int(),\n    tentativas: z.array(z.object({\n      n: z.int(),\n      ms: z.int(),\n    })),\n  }).optional(),\n});\n\nexport type Evento = z.infer<typeof Evento>;\n",
+    "schema": "{\n  \"$schema\": \"https://json-schema.org/draft/2020-12/schema\",\n  \"title\": \"Evento\",\n  \"type\": \"object\",\n  \"properties\": {\n    \"tipo\": {\n      \"const\": \"evento\"\n    },\n    \"momento\": {\n      \"type\": \"string\"\n    },\n    \"nivel\": {\n      \"type\": \"string\"\n    },\n    \"servico\": {\n      \"type\": \"string\"\n    },\n    \"mensagem\": {\n      \"type\": \"string\"\n    },\n    \"erro\": {\n      \"type\": \"object\",\n      \"properties\": {\n        \"codigo\": {\n          \"type\": \"integer\"\n        },\n        \"tentativas\": {\n          \"type\": \"array\",\n          \"items\": {\n            \"type\": \"object\",\n            \"properties\": {\n              \"n\": {\n                \"type\": \"integer\"\n              },\n              \"ms\": {\n                \"type\": \"integer\"\n              }\n            },\n            \"required\": [\"n\", \"ms\"]\n          }\n        }\n      },\n      \"required\": [\"codigo\", \"tentativas\"]\n    }\n  },\n  \"required\": [\"tipo\", \"momento\", \"nivel\", \"servico\", \"mensagem\"]\n}\n",
+    "ts": "export type Evento = {\n  tipo: \"evento\";\n  momento: string;\n  nivel: string;\n  servico: string;\n  mensagem: string;\n  erro?: {\n    codigo: number;\n    tentativas: Array<{\n      n: number;\n      ms: number;\n    }>;\n  };\n};\n"
+  },
+  "conferencia": {
+    "passam": 440,
+    "falham": 0,
+    "recusados": 0
+  }
+}

@@ -1,0 +1,62 @@
+{
+  "unidade": "linha",
+  "total": 80,
+  "registros": 80,
+  "quebradas": {
+    "n": 0,
+    "linhas": [],
+    "motivos": []
+  },
+  "vazias": 0,
+  "primeira_vazia": null,
+  "campo_formato": null,
+  "indice_formato": null,
+  "formatos": [],
+  "formatos_mais": 0,
+  "problemas": [
+    {
+      "caminho": ".level",
+      "indice": 1,
+      "valor": "\"error\"",
+      "n": 80,
+      "linha": 0,
+      "formato": null,
+      "juntos": [
+        {
+          "caminho": ".svc",
+          "indice": 2,
+          "valor": "\"a\""
+        }
+      ],
+      "sem": null,
+      "trecho": null
+    }
+  ],
+  "trechos": [],
+  "segredos": {
+    "itens": [],
+    "mais": 0
+  },
+  "tipos_mistos": {
+    "itens": [],
+    "mais": 0
+  },
+  "numeros_como_texto": {
+    "itens": [],
+    "mais": 0
+  },
+  "datas_fora_iso": {
+    "itens": [],
+    "mais": 0
+  },
+  "quase_sempre": {
+    "itens": [],
+    "mais": 0
+  },
+  "nulos": {
+    "itens": [],
+    "mais": 0
+  },
+  "partes": [],
+  "partes_mais": 0
+}

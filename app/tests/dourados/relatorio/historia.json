@@ -1,0 +1,159 @@
+{
+  "unidade": "documento",
+  "total": 1,
+  "registros": 1,
+  "quebradas": {
+    "n": 0,
+    "linhas": [],
+    "motivos": []
+  },
+  "vazias": 0,
+  "primeira_vazia": null,
+  "campo_formato": null,
+  "indice_formato": null,
+  "formatos": [],
+  "formatos_mais": 0,
+  "problemas": [],
+  "trechos": [],
+  "segredos": {
+    "itens": [],
+    "mais": 0
+  },
+  "tipos_mistos": {
+    "itens": [
+      {
+        "caminho": ".armadilhas[].exemplo",
+        "indice": 61,
+        "tipos": [
+          [
+            "numero",
+            1,
+            0
+          ],
+          [
+            "texto",
+            1,
+            0
+          ]
+        ]
+      },
+      {
+        "caminho": ".gramatica.tipos[].exemplo[]",
+        "indice": 24,
+        "tipos": [
+          [
+            "numero",
+            1,
+            0
+          ],
+          [
+            "texto",
+            1,
+            0
+          ],
+          [
+            "lista",
+            1,
+            0
+          ]
+        ]
+      },
+      {
+        "caminho": ".gramatica.tipos[].exemplo",
+        "indice": 21,
+        "tipos": [
+          [
+            "booleano",
+            1,
+            0
+          ],
+          [
+            "numero",
+            1,
+            0
+          ],
+          [
+            "texto",
+            1,
+            0
+          ],
+          [
+            "objeto",
+            1,
+            0
+          ],
+          [
+            "lista",
+            1,
+            0
+          ]
+        ]
+      }
+    ],
+    "mais": 0
+  },
+  "numeros_como_texto": {
+    "itens": [],
+    "mais": 0
+  },
+  "datas_fora_iso": {
+    "itens": [],
+    "mais": 0
+  },
+  "quase_sempre": {
+    "itens": [],
+    "mais": 0
+  },
+  "nulos": {
+    "itens": [],
+    "mais": 0
+  },
+  "partes": [
+    {
+      "chave": "gramatica",
+      "bytes": 2000,
+      "de": 7465
+    },
+    {
+      "chave": "historia",
+      "bytes": 1406,
+      "de": 7465
+    },
+    {
+      "chave": "derivados",
+      "bytes": 1383,
+      "de": 7465
+    },
+    {
+      "chave": "armadilhas",
+      "bytes": 1288,
+      "de": 7465
+    },
+    {
+      "chave": "o_que_nao_tem",
+      "bytes": 654,
+      "de": 7465
+    },
+    {
+      "chave": "fontes",
+      "bytes": 441,
+      "de": 7465
+    },
+    {
+      "chave": "sobre",
+      "bytes": 196,
+      "de": 7465
+    },
+    {
+      "chave": "nome",
+      "bytes": 59,
+      "de": 7465
+    },
+    {
+      "chave": "titulo",
+      "bytes": 38,
+      "de": 7465
+    }
+  ],
+  "partes_mais": 0
+}

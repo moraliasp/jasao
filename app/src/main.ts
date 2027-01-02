@@ -6,6 +6,7 @@ import { invoke } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
 import { getCurrentWebview } from "@tauri-apps/api/webview";
 import { ask } from "@tauri-apps/plugin-dialog";
+import { andar, areaDe, AREAS, ORDEM, vistaDa, type Area, type Modo, type Ultimas } from "./areas";
 import { aposFechar, ciclo, EXTENSOES, naoVistas, nomes, porAtalho, posicaoNova, triar } from "./abas";
 import { chamar, docAtivo, usarDoc } from "./doc";
 import { criarBusca } from "./busca";
@@ -13,14 +14,20 @@ import { abrirLinkDe, criarDetalhe, selo } from "./detalhe";
 import { EXEMPLOS, nomeExemplo } from "./exemplos";
 import { detalhe as detalheE, type Estrutura, faceta, type ItemE, itens as itensEstrutura, type Perfil } from "./estrutura";
 import { contagemArquivo, erroDoRust, type Motivo, t, tamanho, tecla } from "./i18n";
+import type { Partes } from "./camadas";
 import { criarRegua, type Legenda } from "./regua";
 import { type Acao, type Laudo, laudoHtml } from "./laudo";
 import { espaco, geometria as geo, inteiras, mostrarLinha as mostrarEm, rolarPara } from "./rolagem";
+import { criarCampo } from "./campo";
 import { criarConsulta } from "./consulta";
+import { criarResultado } from "./resultado";
+import { lerOrigem, maisPerto, type Origem } from "./jq";
+import type { Relatorio } from "./relatorio";
 import { criarRecentes } from "./recentes";
 import { criarExportar } from "./exportar";
 import { criarSalvarComo } from "./salvarComo";
 import { criarDiff } from "./vistaDiff";
+import { criarRelatorio } from "./vistaRelatorio";
 import { type Alvo, criarGrade, type Filtragem, type Ordenacao } from "./grade";
 import { rotuloFiltro } from "./tabela";
 import { copiar as copiarNo, criarMenu, FORMATOS, type Formato } from "./copiar";
@@ -71,8 +78,9 @@ const textoEl = $("texto");
 const textoAlto = $("texto-alto");
 const textoLinhas = $("texto-linhas");
 const verFormatado = $<HTMLButtonElement>("ver-formatado");
-const abas = { arvore: $("aba-arvore"), texto: $("aba-texto"), estrutura: $("aba-estrutura"), tabela: $("aba-tabela"), exportar: $("aba-exportar"), diff: $("aba-diff") };
-type Modo = keyof typeof abas;
+/** As três áreas do topo; `vistas` são as abas dentro delas (Comparar só tem uma, sem aba própria). */
+const areas = { relatorio: $("area-relatorio"), registros: $("area-registros"), comparar: $("area-comparar") };
+const vistas = { resumo: $("aba-resumo"), estrutura: $("aba-estrutura"), exportar: $("aba-exportar"), tabela: $("aba-tabela"), arvore: $("aba-arvore"), texto: $("aba-texto") };
 const fmt = (n: number) => n.toLocaleString(t.lang);
 const esc = escAtributo;
 
@@ -100,6 +108,7 @@ let esperaPerfil: number | undefined;
 let perfilAtual: Perfil | null = null; // o que o painel mostra (as facetas filtram por ele)
 const tabelaEl = $("tabela");
 const grade = criarGrade(tabelaEl, {
+  linha: (r) => noArquivo(r),
   geracao: () => resumo?.geracao,
   inferiu: () => !!resumo?.tabelou,
   revelar: (linha, byte) => {
@@ -120,23 +129,38 @@ const grade = criarGrade(tabelaEl, {
 });
 
 const faixa = $("faixa");
-const regua = criarRegua($("regua"), $("legenda"), {
+const regua = criarRegua($("regua"), {
   ir: async (r) => {
+    if (semRegistros()) trocarModo("arvore");
     if (modo === "texto") return rolarPara(textoEl, r, registros, ALTURA_TEXTO);
     const n = ++irN;
     const v = await chamar<number | null>("ir_para", { registro: r });
     if (v !== null && n === irN) rolarPara(arvore, v, total, ALTURA);
   },
   selecionar: (r) => void focarRegistro(r),
+  abrirParte: (linha, byte) => void irAoAchado(linha, byte).catch((erro) => (status.textContent = `${t.erro}: ${erro}`)),
   marcasChegaram: () => agendar(),
   fmt: (n) => fmt(n),
 });
 
 const exportarEl = $("exportar");
 const diffEl = $("diff");
-const visaoAtual = () => ({ texto: textoEl, estrutura: estruturaEl, tabela: tabelaEl, exportar: exportarEl, diff: diffEl, arvore })[modo];
-/** Visão sem linha de registro (Estrutura, Tabela, Exportar, Diff): achado e "ir para registro" vão para a Árvore. */
-const semRegistros = () => modo === "estrutura" || modo === "tabela" || modo === "exportar" || modo === "diff";
+const relatorioEl = $("relatorio");
+const visaoAtual = () => ({ resumo: relatorioEl.querySelector<HTMLElement>(".rel-texto")!, texto: textoEl, estrutura: estruturaEl, tabela: tabelaEl, exportar: exportarEl, diff: diffEl, arvore })[modo];
+/** Visão sem linha de registro (Resumo, Estrutura, Tabela, Exportar, Diff): achado e "ir para registro" vão para a Árvore. */
+const semRegistros = () => modo === "resumo" || modo === "estrutura" || modo === "tabela" || modo === "exportar" || modo === "diff";
+const relatorio = criarRelatorio(relatorioEl, {
+  nome: () => nomesDasAbas()[ativa] ?? "",
+  filtrado: () => {
+    const a = abaAtiva();
+    return !!a?.arquivo && a.caminho !== a.arquivo;
+  },
+  cores: () => resumo?.legenda?.variantes.map((v) => v[0]) ?? [],
+  faixas: () => regua.faixas(),
+  destacar: (d) => regua.destacar(d),
+  abrir: (linha, byte) => void irAoAchado(linha, byte).catch((erro) => (status.textContent = `${t.erro}: ${erro}`)),
+  filtrar: (alvo, campo) => void filtrarRegistros(alvo, rotuloFiltro(campo, t)).catch((erro) => (status.textContent = `${t.erro}: ${erro}`)),
+});
 const exportar = criarExportar(exportarEl, {
   fmt: (n) => fmt(n),
   icone: (id) => icone(id),
@@ -158,6 +182,14 @@ const diff = criarDiff(diffEl, {
     for (const c of caminhos) docs.push((await abrirEmAba(c)) ? (lista.find((a) => a.arquivo === c)?.doc ?? null) : null);
     return docs;
   },
+  faixas: () => regua.faixas(),
+  destacar: (registros) => regua.destacar(registros && { registros }),
+  irPara: (doc, linha, byte) => {
+    const i = lista.findIndex((a) => a.doc === doc);
+    if (i < 0) return;
+    if (i !== ativa) ativar(i);
+    void irAoAchado(linha, byte).catch((erro) => (status.textContent = `${t.erro}: ${erro}`));
+  },
   irParaDiff: () => trocarModo("diff"),
   abrirOutro: () => void compararCom(abrirDialogo),
 });
@@ -176,7 +208,7 @@ const busca = criarBusca($("busca") as HTMLFormElement, {
 function mostrarFaixa(a: number | undefined, b: number | undefined): void {
   if (a === undefined || b === undefined) return;
   regua.janela(a, b);
-  faixa.textContent = registros > 1 ? t.regua.faixa(fmt(a + 1), fmt(b + 1), fmt(registros)) : "";
+  faixa.textContent = origem() ? t.regua.resultados(fmt(a + 1), fmt(b + 1), fmt(registros)) : registros > 1 ? t.regua.faixa(fmt(a + 1), fmt(b + 1), fmt(registros)) : "";
 }
 
 const geometria = () => geo(arvore, total, ALTURA);
@@ -227,7 +259,7 @@ function valor(l: Linha): string {
 }
 
 function chave(l: Linha): string {
-  if (l.prof === 0) return t.linha(fmt(l.registro + 1));
+  if (l.prof === 0) return t.linha(fmt(noArquivo(l.registro)));
   return l.chave === null ? String(l.pos) : l.chave === "" ? '""' : l.chave;
 }
 
@@ -260,7 +292,7 @@ function desenhar(): void {
   mostrarFaixa(linhaEm(va)?.registro, linhaEm(vb)?.registro);
   let html = "";
   for (let v = primeira; v < fim; v++) html += linhaHtml(v, linhaEm(v));
-  linhasEl.innerHTML = html || (resumo && !registros ? `<p class="vazio">${t.vazio}</p>` : "");
+  linhasEl.innerHTML = html || (resumo && !registros ? `<p class="vazio">${origem() ? t.consulta.nenhum : t.vazio}</p>` : "");
   (linhasEl.firstElementChild as HTMLElement | null)?.style.setProperty("margin-top", `${-resto}px`);
   atual = linhaEm(sel);
   if (document.getElementById(`l${sel}`)) arvore.setAttribute("aria-activedescendant", `l${sel}`);
@@ -280,7 +312,9 @@ function migalhar(itens: string[]): void {
 
 /** Migalhas e botões do rodapé da seleção, iguais nas duas visões. */
 function rodape(): void {
-  if (modo === "exportar" || modo === "diff") {
+  mostrarResultado();
+  if (modo === "resumo" || modo === "exportar" || modo === "diff") {
+    faixa.textContent = ""; // sem linha visível para contar
     copiar.disabled = verFormatado.disabled = true; // o Exportar tem o próprio Copiar; o Diff não tem seleção
     migalhasDe = "";
     migalhar([]);
@@ -310,7 +344,7 @@ function rodape(): void {
   if (de === migalhasDe) return;
   migalhasDe = de;
   if (!atual) return migalhar([]);
-  const inicio = t.linha(fmt(atual.registro + 1));
+  const inicio = t.linha(fmt(noArquivo(atual.registro)));
   migalhar([inicio]);
   chamar<string[] | null>("migalhas", { v: sel })
     .then((m) => {
@@ -357,7 +391,7 @@ function desenharTexto(): void {
   const fim = Math.min(primeira + cabem, registros);
   if (registros) mostrarFaixa(...inteiras(g, registros, ALTURA_TEXTO));
   if (registros && (!texto || primeira < texto.inicio || fim > texto.inicio + texto.linhas.length)) void pedirTexto(primeira, cabem);
-  const digitos = String(registros).length;
+  const digitos = String(origem()?.total ?? registros).length;
   let html = "";
   for (let r = primeira; r < fim; r++) {
     const i = texto ? r - texto.inicio : -1;
@@ -368,9 +402,9 @@ function desenharTexto(): void {
       linha === undefined ? ""
       : textoHtml(linha, texto!.tamanhos[i], marcado ? atual!.faixa : null, (n) => t.maisBytes(fmt(n)), busca.marcas(r));
     html += `<div class="tl" id="t${r}" data-r="${r}" role="option" aria-selected="${marcado}"
-      aria-label="${esc(t.linha(fmt(r + 1)))}"><span class="nl" style="width:${digitos + (p === null ? 2 : 4)}ch">${ponto(p)}${r + 1}</span><span class="tx">${corpo}</span></div>`;
+      aria-label="${esc(t.linha(fmt(noArquivo(r))))}"><span class="nl" style="width:${digitos + (p === null ? 2 : 4)}ch">${ponto(p)}${noArquivo(r)}</span><span class="tx">${corpo}</span></div>`;
   }
-  textoLinhas.innerHTML = html;
+  textoLinhas.innerHTML = html || (resumo && !registros ? `<p class="vazio">${origem() ? t.consulta.nenhum : t.vazio}</p>` : "");
   (textoLinhas.firstElementChild as HTMLElement | null)?.style.setProperty("margin-top", `${-resto}px`);
   if (atual && document.getElementById(`t${atual.registro}`)) textoEl.setAttribute("aria-activedescendant", `t${atual.registro}`);
   else textoEl.removeAttribute("aria-activedescendant");
@@ -569,30 +603,59 @@ function focar(el: HTMLElement | null | undefined): void {
   el?.focus();
 }
 
+/** Marca `atual` num grupo de abas: só ela entra na ordem do Tab. */
+function marcarAba(grupo: Record<string, HTMLElement>, atual: string): void {
+  for (const [k, aba] of Object.entries(grupo)) {
+    aba.setAttribute("aria-selected", String(k === atual));
+    aba.tabIndex = k === atual ? 0 : -1;
+  }
+}
+
+/** Abre a área na última vista usada nela; na primeira vez, em Registros, na sugerida. */
+function trocarArea(area: Area): void {
+  const a = abaAtiva();
+  if (!a || area === areaDe(modo)) return;
+  const inedita = !a.ultimas[area];
+  trocarModo(vistaDa(area, a.ultimas, sugerido()));
+  // A sugestão ainda é palpite: `mudou` confere quando a montagem da Tabela responder.
+  if (inedita && area === "registros" && grade.disponivel() === null) palpite = true;
+}
+
 /** `rolagem`: [árvore, texto] guardados na aba; sem ela, a seleção vem para a vista. */
 function trocarModo(m: Modo, rolagem?: [number, number]): void {
   if (m !== "exportar") exportar.parar();
   if (m !== "diff") diff.parar();
+  if (m !== "resumo") relatorio.esconder();
   modo = m;
   palpite = false;
-  $("busca").hidden = $("jq").hidden = semBusca(); // Exportar e Diff não leem registro a registro
+  $("busca").hidden = semBusca();
   mostrarFiltro();
-  for (const [k, aba] of Object.entries(abas)) {
-    aba.setAttribute("aria-selected", String(k === m));
-    aba.tabIndex = k === m ? 0 : -1;
-  }
+  const area = areaDe(m);
+  const a = abaAtiva();
+  if (a) a.ultimas[area] = m;
+  marcarAba(areas, area);
+  marcarAba(vistas, m);
+  $("vistas").hidden = AREAS[area].length < 2;
+  for (const k of ["relatorio", "registros"] as const) $(`vistas-${k}`).hidden = k !== area;
   arvore.hidden = m !== "arvore";
   textoEl.hidden = m !== "texto";
   estruturaEl.hidden = m !== "estrutura";
   perfilEl.hidden = true; // Estrutura mostra de novo em `pedirPerfil`
   perfilDe = "";
   $("tabela-vista").hidden = m !== "tabela";
+  relatorioEl.hidden = m !== "resumo";
+  mostrarInspetor();
   exportarEl.hidden = m !== "exportar";
   diffEl.hidden = m !== "diff";
   if (m === "tabela") {
     grade.mostrar();
     rodape();
     focar(tabelaEl);
+  } else if (m === "resumo") {
+    rodape();
+    if (a && resumo) relatorio.mostrar(a, resumo.geracao, resumo.inferiu);
+    desenharLeitura();
+    focar(visaoAtual());
   } else if (m === "exportar") {
     rodape();
     void exportar.mostrar();
@@ -675,12 +738,12 @@ async function aoTeclado(e: KeyboardEvent): Promise<void> {
   }
 }
 
-async function abrirFormatado(): Promise<void> {
-  if (!atual) return;
+async function abrirFormatado(registro = atual?.registro): Promise<void> {
+  if (registro === undefined) return;
   const dialogo = $<HTMLDialogElement>("formatado");
-  $("formatado-titulo").textContent = `${t.registroFormatado} · ${t.linha(fmt(atual.registro + 1))}`;
+  $("formatado-titulo").textContent = `${t.registroFormatado} · ${t.linha(fmt(noArquivo(registro)))}`;
   try {
-    const f = await chamar<{ texto: string; truncado: boolean; teto: number }>("formatado", { registro: atual.registro });
+    const f = await chamar<{ texto: string; truncado: boolean; teto: number }>("formatado", { registro });
     $("formatado-texto").innerHTML = visivel(f.texto);
     if (f.truncado) $("formatado-titulo").textContent += ` · ${t.formatadoTruncado(fmt(f.teto / 2 ** 20))}`;
     dialogo.showModal();
@@ -715,9 +778,36 @@ function confirmarCopia(p: Promise<string>, f: Formato, botao?: HTMLElement): vo
     (erro) => (status.textContent = `${t.erro}: ${erro}`),
   );
 }
+
+const resultado = criarResultado($("painel-resultado"), {
+  fmt,
+  linha: (r) => noArquivo(r),
+  proximo: () => {
+    if (modo === "tabela") grade.descer();
+    else if (atual) void passarPara(atual.registro + 1);
+  },
+  inteiro: (r) => void abrirFormatado(r),
+  erro: (e) => `${t.erro}: ${e}`,
+});
+/** Com um filtro aberto, o inspetor é do registro escolhido. */
+function mostrarResultado(): void {
+  mostrarInspetor();
+  regua.semJanela(!!origem() && !registros);
+  const g = modo === "tabela" ? grade.registro() : null;
+  const naLista = modo === "arvore" || modo === "texto";
+  const r = !origem() ? null : g ? g.registro : naLista && atual ? atual.registro : null;
+  resultado.mostrar(r, registros, versao, g ? g.tem : r !== null && r + 1 < registros);
+}
+/** O registro `r` na Árvore ou no Texto, sem tirar o foco do botão. */
+async function passarPara(r: number): Promise<void> {
+  const v = await chamar<number | null>("ir_para", { registro: r });
+  if (v === null) return;
+  if (modo === "texto") await selecionar(v);
+  else mover(v);
+}
 const menu = criarMenu($("menu"), (f) => copiarComo(sel, f));
 
-const consulta = criarConsulta($("consulta"), {
+const consulta = criarConsulta($("busca") as HTMLFormElement, $("consulta"), {
   aberto: () => abaAtiva()?.caminho ?? null,
   // Resultado e volta abrem na visão em uso, sem passar pelo painel de entrada.
   abrir: async (c, id) => {
@@ -726,11 +816,12 @@ const consulta = criarConsulta($("consulta"), {
     a.quieta = true; // `preparar` desliga ao terminar
     await mostrar(c, a, a === abaAtiva() ? modo : a.modo);
   },
-  voltar: () => {
-    if (!consulta.ativa()) filtroAberto = false; // Esc sem filtro: a faixa sai
+  voltar: () => visaoAtual().focus(),
+  mudou: () => {
+    campo.atualizar();
     mostrarFiltro();
-    visaoAtual().focus();
   },
+  editar: () => abrirCampo("jq"),
   fmt,
 });
 
@@ -761,12 +852,14 @@ interface Aba {
   rotulo?: string; // nome da aba no lugar do do arquivo (baixado de URL: o arquivo é do cache)
   caminho: string | null; // o aberto agora: o arquivo ou o resultado de uma consulta
   ms: string; // tempo de abertura, para o painel
+  ultimas: Ultimas; // última vista de cada área: voltar à área volta a ela
   visao?: Modo; // visão pedida ao abrir; vale quando a aba for preparada
   total: number;
   registros: number;
   sel: number;
   modo: Modo;
   resumo: Resumo | null; // null: aberta no Rust, mas ainda não preparada na tela
+  origem?: Origem | null; // resultado de consulta aberto: de que linha veio cada um
   quieta?: boolean; // abrindo resultado de consulta: até preparar, não tira o foco do campo da consulta
   atual: Linha | undefined;
   alvo: number;
@@ -787,7 +880,7 @@ let lista: Aba[] = [];
 let ativa = -1;
 const abaAtiva = (): Aba | undefined => lista[ativa];
 const abaVazia = (): Aba => ({
-  chave: ++chaves, doc: null, arquivo: null, caminho: null, ms: "", total: 0, registros: 0, sel: 0, modo: "arvore",
+  chave: ++chaves, doc: null, arquivo: null, caminho: null, ms: "", total: 0, registros: 0, sel: 0, modo: "arvore", ultimas: {},
   resumo: null, atual: undefined, alvo: 0, rolagem: [0, 0], status: "",
   estr: null, selE: 0, registrosE: 0, seguindo: false, novas: 0,
 });
@@ -851,14 +944,20 @@ function ativar(i: number, foco = false): void {
   usarDoc(a.doc);
   busca.usar(a.doc);
   consulta.usar(a.doc);
+  campo.usar(a.doc);
   desenharAbas();
   const vazia = a.doc === null;
   semArquivo.hidden = !vazia;
   area.hidden = vazia;
+  for (const id of ["areas", "busca", "inspetor", "ver-formatado", "copiar"]) $(id).hidden = vazia; // sem arquivo não há o que ver nem buscar
   faixa.textContent = "";
   desenharInspetor(); // sem resumo ainda: limpa o da aba que saiu
   mostrarFiltro();
-  if (vazia) regua.abrir(0, false);
+  if (vazia) {
+    regua.abrir(0, "vazio");
+    migalhasDe = "";
+    migalhar([]); // o rodapé não guarda o nome do arquivo fechado
+  }
   else if (!resumo) preparando = preparar(a, a.visao);
   else {
     prepararRegua();
@@ -868,11 +967,16 @@ function ativar(i: number, foco = false): void {
   else if (vazia && !a.arquivo) $("sem-arquivo-abrir").focus();
 }
 
+/** De que linhas do arquivo veio o resultado de filtro aberto (`null`: a aba mostra o arquivo). */
+const origem = (): Origem | null => abaAtiva()?.origem ?? null;
+/** Registro da lista → número da linha no arquivo do usuário. */
+const noArquivo = (r: number) => (origem()?.linhas[r] ?? r) + 1;
+
 /** Régua do documento ativo, com a contagem e as cores que a varredura já trouxe. */
 function prepararRegua(): void {
   if (!resumo) return;
-  // Sem régua para JSON único ou vazio (decisão 2 do micronavegador).
-  regua.abrir(registros, ["objetos", "valores", "misto"].includes(resumo.conteudo));
+  const deRegistros = ["objetos", "valores", "misto"].includes(resumo.conteudo);
+  regua.abrir(registros, deRegistros || origem() ? "registros" : resumo.conteudo === "vazio" ? "vazio" : "partes", origem());
   regua.andamento(resumo);
   regua.busca(busca.ativa());
 }
@@ -1053,12 +1157,23 @@ async function mostrar(caminho: string, a: Aba, visao?: Modo, forcar = false): P
   }
 }
 
+/** O relatório do resultado saiu: o cabeçalho diz o que os resultados têm em comum. */
+async function resumirResultado(a: Aba): Promise<void> {
+  if (a.doc === null || a.caminho === a.arquivo) return;
+  const caminho = a.caminho;
+  const r = await chamar<Relatorio | null>("relatorio", { id: a.doc }).catch(() => null);
+  if (r && a.doc !== null && a.caminho === caminho) consulta.resumir(a.doc, r);
+}
+
 /** Primeira vez na tela de um documento já aberto no Rust: resumo, régua e visão inicial. */
 async function preparar(a: Aba, visao?: Modo): Promise<void> {
   const v = versao;
   try {
-    const r = await chamar<Resumo>("resumo");
+    const [r, de] = await Promise.all([chamar<Resumo>("resumo"), chamar<ArrayBuffer>("origem")]);
     if (v !== versao) return; // trocou de aba: prepara quando voltar
+    a.origem = lerOrigem(de);
+    consulta.veio(a.doc!, a.origem);
+    if (r.inferiu) void resumirResultado(a);
     resumo = r;
     prepararRegua();
     desenharInspetor();
@@ -1068,7 +1183,8 @@ async function preparar(a: Aba, visao?: Modo): Promise<void> {
     if (abaAtiva() !== a) return;
     trocarModo(destino);
     // "Sugerido" escolheu antes de saber se a Tabela serve; se já se sabe, confere agora, senão `mudou` confere.
-    if (!visao && lerPreferencia() === "sugerido") {
+    // Resultado de filtro que não cabe em tabela (valores soltos, ou nada) também vai à Árvore.
+    if (visao ? visao === "tabela" && !!origem() : lerPreferencia() === "sugerido") {
       if (grade.disponivel() === null) palpite = true;
       else if (sugerido() !== destino) trocarModo(sugerido());
     }
@@ -1119,6 +1235,7 @@ function fecharAba(i: number): void {
   if (a.doc !== null) {
     void chamar("fechar", { id: a.doc }).catch(() => {}); // já fechado: nada a liberar
     busca.fechar(a.doc);
+    campo.fechar(a.doc);
     consulta.fechar(a.doc);
     grade.esquecer(a.doc);
   }
@@ -1174,7 +1291,7 @@ $("nova-aba").addEventListener("click", novaAba);
 type Conteudo = keyof typeof t.painel.conteudo;
 interface Andamento {
   geracao: number; varridas: number; total: number; invalidas: number; vazias: number; fim: boolean;
-  campos: number | null; legenda: Legenda | null; coloriu: boolean; inferiu: boolean; tabelou: boolean;
+  campos: number | null; legenda: Legenda | null; coloriu: boolean; partes: Partes | null; inferiu: boolean; tabelou: boolean;
   /** Registros pela inferência (o número da Estrutura e do laudo); `null` até ela acabar. */
   registros: number | null;
 }
@@ -1184,7 +1301,7 @@ interface Resumo extends Andamento { conteudo: Conteudo; bytes: number; linhas: 
  * indefinida, o tipo do conteúdo decide (e `mudou` confere quando a montagem responde). */
 const sugerido = (): Modo => ((grade.disponivel() ?? resumo?.conteudo === "objetos") ? "tabela" : "arvore");
 const PREFERENCIA = "jasao.aoAbrir";
-/** "painel" (o antigo padrão, já sem tela) e valor desconhecido caem no sugerido. */
+/** Sem escolha (ou com "painel", o antigo padrão): abre no Resumo. */
 const opcoes = Object.keys(t.painel.pref) as (keyof typeof t.painel.pref)[];
 const painel = $("painel");
 const inspetorBtn = $("inspetor");
@@ -1201,7 +1318,7 @@ function lerPreferencia(): string {
   try {
     v = localStorage.getItem(PREFERENCIA);
   } catch {} // armazenamento bloqueado: fica o padrão
-  return v !== null && (opcoes as string[]).includes(v) ? v : "sugerido";
+  return v !== null && (opcoes as string[]).includes(v) ? v : "resumo";
 }
 
 function destinoAoAbrir(): Modo {
@@ -1209,6 +1326,10 @@ function destinoAoAbrir(): Modo {
   return p === "sugerido" ? sugerido() : (p as Modo);
 }
 
+
+/** Até onde foi a leitura, na tela do relatório ainda sem relatório. */
+const desenharLeitura = () =>
+  void (resumo && relatorio.andamento(resumo.fim ? "" : t.painel.analisando(fmt(resumo.varridas), fmt(resumo.total))));
 
 /** Números do arquivo no título, no inspetor e no rodapé: refeitos a cada aviso de progresso da varredura. */
 function desenharAndamento(): void {
@@ -1219,7 +1340,7 @@ function desenharAndamento(): void {
     return;
   }
   const n = contagemArquivo(resumo.registros, resumo.linhas, fmt);
-  $("meta").textContent = $("meta-st").textContent = `${t.painel.conteudo[resumo.conteudo]} · ${n} · ${tamanho(resumo.bytes)}`;
+  $("meta").textContent = $("meta-st").textContent = `${origem() ? t.consulta.filtrado(fmt(registros), fmt(origem()!.total)) : `${t.painel.conteudo[resumo.conteudo]} · ${n}`} · ${tamanho(resumo.bytes)}`;
   $("aberto-ms").textContent = a.ms ? t.barra.abertoEm(a.ms) : "";
   $("painel-meta").innerHTML =
     `${tamanho(resumo.bytes)} · ${n}` +
@@ -1233,7 +1354,7 @@ function desenharAndamento(): void {
 
 /** Laudo do inspetor: pede quando a inferência acaba e redesenha (as cores seguem a legenda da régua). */
 function desenharLaudo(): void {
-  if (!resumo) return;
+  if (!resumo) return desenharSugestao(); // limpa a da aba que saiu
   const de = `${docAtivo()}:${resumo.geracao}`;
   if (de !== laudoDe) {
     laudoDe = de;
@@ -1268,38 +1389,31 @@ function desenharInspetor(): void {
   desenharLaudo();
 }
 
-/** ⌥⌘I: mostra ou esconde o inspetor (a escolha vale para todas as abas). */
-function alternarInspetor(): void {
-  painel.hidden = !painel.hidden;
+/** Inspetor pedido (vale para todas as abas). Em Relatório e Comparar ele sai: a direita é da prova. */
+let inspetorAberto = true;
+const semLaudo = () => modo === "resumo" || modo === "diff";
+function mostrarInspetor(): void {
+  const nada = !!origem() && !registros; // filtro sem resultado: nada a inspecionar
+  painel.hidden = !inspetorAberto || semLaudo() || nada;
+  inspetorBtn.hidden = semLaudo() || abaAtiva()?.doc == null;
   inspetorBtn.setAttribute("aria-pressed", String(!painel.hidden));
 }
+/** ⌥⌘I: mostra ou esconde o inspetor. */
+function alternarInspetor(): void {
+  if (semLaudo()) return;
+  inspetorAberto = !inspetorAberto;
+  mostrarInspetor();
+}
 
-// ---- Faixa do filtro jq: aparece pelo funil (⌘J) e fica enquanto houver filtro. ----
+// ---- Campo único da barra (texto ou jq) e cabeçalho do resultado. ----
 const consultaEl = $("consulta");
-let filtroAberto = false;
-const semBusca = () => modo === "exportar" || modo === "diff";
-function mostrarFiltro(): void {
-  consultaEl.hidden = semBusca() || !(filtroAberto || consulta.ativa());
-  $("jq").setAttribute("aria-pressed", String(!consultaEl.hidden));
-}
-function abrirFiltro(): void {
+/** Comparar lê dois arquivos: nem busca, nem filtro. */
+const semBusca = () => modo === "diff";
+const mostrarFiltro = () => void (consultaEl.hidden = semBusca() || !consulta.ativa());
+const campo = criarCampo($("busca") as HTMLFormElement, busca, consulta);
+function abrirCampo(m: "texto" | "jq"): void {
   if (semBusca()) trocarModo(sugerido());
-  filtroAberto = true;
-  mostrarFiltro();
-  consulta.focar();
-}
-/** ×: tira o filtro (volta ao original, se o resultado estiver aberto) e fecha a faixa. */
-function fecharFiltro(): void {
-  for (const sel of ["[data-cancelar]", "[data-voltar]"]) {
-    const b = consultaEl.querySelector<HTMLButtonElement>(sel)!;
-    if (!b.hidden) b.click();
-  }
-  const campo = consultaEl.querySelector("input")!;
-  campo.value = "";
-  campo.dispatchEvent(new Event("input")); // a pausa antes de rodar não vale mais
-  filtroAberto = false;
-  mostrarFiltro();
-  visaoAtual().focus();
+  campo.focar(m);
 }
 
 /** ⌘L: o campo "Ir para linha" no rodapé, só enquanto em uso. */
@@ -1413,13 +1527,21 @@ textoLinhas.addEventListener("contextmenu", (e) => {
     (erro) => (status.textContent = `${t.erro}: ${erro}`),
   );
 });
-for (const [k, aba] of Object.entries(abas)) aba.addEventListener("click", () => trocarModo(k as Modo));
-$("abas").addEventListener("keydown", (e) => {
-  if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
-  const ordem = Object.keys(abas) as Modo[];
-  const m = ordem[(ordem.indexOf(modo) + (e.key === "ArrowRight" ? 1 : ordem.length - 1)) % ordem.length];
+for (const [k, aba] of Object.entries(areas)) aba.addEventListener("click", () => trocarArea(k as Area));
+for (const [k, aba] of Object.entries(vistas)) aba.addEventListener("click", () => trocarModo(k as Modo));
+$("areas").addEventListener("keydown", (e) => {
+  const area = andar(ORDEM, areaDe(modo), e.key);
+  if (!area) return;
+  e.preventDefault();
+  trocarArea(area);
+  areas[area].focus();
+});
+$("vistas").addEventListener("keydown", (e) => {
+  const m = andar<Modo>(AREAS[areaDe(modo)], modo, e.key);
+  if (!m) return;
+  e.preventDefault();
   trocarModo(m);
-  abas[m].focus();
+  vistas[m as keyof typeof vistas].focus();
 });
 document.addEventListener("keydown", (e) => {
   const cmd = (e.metaKey || e.ctrlKey) && !e.altKey;
@@ -1430,13 +1552,12 @@ document.addEventListener("keydown", (e) => {
   }
   if (cmd && !e.shiftKey && e.key.toLowerCase() === "j" && resumo) {
     e.preventDefault();
-    abrirFiltro();
+    abrirCampo("jq");
     return;
   }
   if (cmd && !e.shiftKey && e.key.toLowerCase() === "f" && resumo) {
     e.preventDefault();
-    if (semBusca()) trocarModo(sugerido());
-    busca.focar();
+    abrirCampo("texto");
     return;
   }
   // Copiar: menu pela tecla de contexto ou ⇧F10; ⇧⌘C copia o caminho jq; ⌘C, o valor (sem texto selecionado).
@@ -1479,9 +1600,9 @@ document.addEventListener("keydown", (e) => {
     e.preventDefault();
     return alternarInspetor();
   }
-  // Visões: ⌥⌘1 Árvore, ⌥⌘2 Texto, ⌥⌘3 Estrutura, ⌥⌘4 Tabela, ⌥⌘5 Exportar, ⌥⌘6 Diff (`code`: com ⌥ o `key` vira outro caractere).
+  // Visões: ⌥⌘1 Árvore, ⌥⌘2 Texto, ⌥⌘3 Estrutura, ⌥⌘4 Tabela, ⌥⌘5 Exportar, ⌥⌘6 Comparar, ⌥⌘0 Resumo (`code`: com ⌥ o `key` vira outro caractere).
   if ((e.metaKey || e.ctrlKey) && e.altKey && !e.shiftKey && resumo) {
-    const m = ({ Digit1: "arvore", Digit2: "texto", Digit3: "estrutura", Digit4: "tabela", Digit5: "exportar", Digit6: "diff" } as const)[e.code as "Digit1" | "Digit2" | "Digit3" | "Digit4" | "Digit5" | "Digit6"];
+    const m = ({ Digit1: "arvore", Digit2: "texto", Digit3: "estrutura", Digit4: "tabela", Digit5: "exportar", Digit6: "diff", Digit0: "resumo" } as const)[e.code as "Digit0" | "Digit1" | "Digit2" | "Digit3" | "Digit4" | "Digit5" | "Digit6"];
     if (m) {
       e.preventDefault();
       trocarModo(m);
@@ -1501,8 +1622,6 @@ $("painel-laudo").addEventListener("click", (e) => {
   if (b) seguirLaudo(b).catch((erro) => (status.textContent = `${t.erro}: ${erro}`));
 });
 inspetorBtn.addEventListener("click", alternarInspetor);
-$("jq").addEventListener("click", () => (consultaEl.hidden ? abrirFiltro() : consulta.ativa() ? consulta.focar() : fecharFiltro()));
-$("consulta-fechar").addEventListener("click", fecharFiltro);
 $("ir-menu").addEventListener("click", irParaLinha);
 preferencia.addEventListener("change", () => {
   try {
@@ -1519,6 +1638,10 @@ void listen<Andamento & { id: number }>("varredura", ({ payload: p }) => {
   if (p.inferiu && modo === "diff") diff.inferiu(); // o outro arquivo do par também conta
   if (!ativo) return;
   desenharAndamento();
+  desenharLeitura();
+  if (p.inferiu && modo === "resumo") relatorio.inferiu();
+  if (p.coloriu && modo === "resumo") relatorio.coloriu();
+  if (p.inferiu && a) void resumirResultado(a);
   if (p.inferiu) desenharLaudo();
   if (p.inferiu && modo === "estrutura" && !estr) void carregarEstrutura();
   if (p.inferiu && modo === "exportar" && !exportar.temCodigo()) void exportar.mostrar();
@@ -1549,7 +1672,9 @@ async function focarRegistro(r: number): Promise<boolean> {
 $("ir").addEventListener("submit", async (e) => {
   e.preventDefault();
   const n = Number(($("linha") as HTMLInputElement).value);
-  if (!(Number.isInteger(n) && n >= 1 && (await focarRegistro(n - 1)))) status.textContent = t.foraDoArquivo(String(n), fmt(registros));
+  const de = origem(); // num resultado, o número é o da linha no arquivo: vai ao mais próximo
+  const r = de && n >= 1 && n <= de.total ? maisPerto(de.linhas, n - 1) : n - 1;
+  if (!(Number.isInteger(n) && n >= 1 && (await focarRegistro(r)))) status.textContent = t.foraDoArquivo(String(n), fmt(registros));
 });
 // Sistema: mac tem barra integrada aos semáforos e atalhos com ⌘; Windows e Linux, moldura nativa e Ctrl.
 const so = /Mac/.test(navigator.userAgent) ? "mac" : /Windows/.test(navigator.userAgent) ? "win" : "linux";
@@ -1568,24 +1693,25 @@ itemMenu("abrir", t.barra.menu.abrir, "⌘O");
 itemMenu("abrir-url", t.barra.menu.abrirUrl);
 itemMenu("ir-menu", t.barra.menu.irLinha, "⌘L");
 itemMenu("tema", t.barra.menu.tema);
-dica($("jq"), t.barra.jq);
 dica(inspetorBtn, t.barra.inspetor);
 dica($("mais"), t.barra.mais);
-dica($("consulta-fechar"), t.barra.fecharFiltro);
-abas.arvore.firstChild!.textContent = t.arvore;
-abas.texto.firstChild!.textContent = t.texto;
-abas.estrutura.firstChild!.textContent = t.estrutura.aba;
-abas.tabela.firstChild!.textContent = t.tabela.aba;
+for (const k of ORDEM) areas[k].textContent = t.areas.nomes[k];
+areas.relatorio.title = AREAS.relatorio.map((m) => t.painel.modos[m][0]).join(" · ");
+areas.registros.title = AREAS.registros.map((m) => t.painel.modos[m][0]).join(" · ");
+areas.comparar.title = tecla(`${t.painel.modos.diff[1]} (⌥⌘6)`);
+for (const [k, b] of Object.entries(vistas)) {
+  const [nome, para] = t.painel.modos[k as Modo];
+  b.textContent = nome;
+  b.title = tecla(`${para} (${b.dataset.tecla})`);
+}
+$("areas").setAttribute("aria-label", t.areas.rotulo);
+for (const k of ["relatorio", "registros"] as const) $(`vistas-${k}`).setAttribute("aria-label", t.areas.vistas(t.areas.nomes[k]));
 tabelaEl.setAttribute("aria-label", t.tabela.rotulo);
 $("tabela-ordem").querySelector("button")!.textContent = t.tabela.cancelar;
-abas.exportar.firstChild!.textContent = t.exportar.aba;
 exportarEl.setAttribute("aria-label", t.exportar.rotulo);
-abas.diff.firstChild!.textContent = t.diff.aba;
-for (const b of Object.values(abas)) b.title = `${b.textContent} (${tecla(b.dataset.tecla!)})`;
 diffEl.setAttribute("aria-label", t.diff.rotulo);
 estruturaEl.setAttribute("aria-label", t.estrutura.rotulo);
 perfilEl.setAttribute("aria-label", t.estrutura.perfil);
-$("abas").setAttribute("aria-label", t.valores);
 listaEl.setAttribute("aria-label", t.abasArquivos.rotulo);
 $("nova-aba").setAttribute("aria-label", t.abasArquivos.nova);
 $("nova-aba").title = t.abasArquivos.nova;
@@ -1643,7 +1769,6 @@ void listen<string>("menu", ({ payload: id }) => document.getElementById(id)?.cl
 $("tema").addEventListener("click", () => {
   const raiz = document.documentElement;
   raiz.dataset.theme = raiz.dataset.theme === "dark" ? "light" : "dark";
-  regua.redesenhar();
 });
 if (matchMedia("(prefers-color-scheme: dark)").matches) document.documentElement.dataset.theme = "dark";
 

@@ -1,11 +1,13 @@
 // Vista Diff: compara o doc da aba ativa com outro aberto. Estrutura pelo comando `diff_estrutura`
 // (taxonomia do núcleo); valores pelo `diff_valores`, que roda numa thread do Rust e manda
-// andamento e resultado no evento `diff_valores`. Desenho em `diff.ts` (puro, testado).
+// andamento e resultado no evento `diff_valores`. A estrutura é desenhada por `vistaComparar.ts`, como
+// relatório; os valores, por `diff.ts` (puro, testado).
 import { listen } from "@tauri-apps/api/event";
 import { chamar, docAtivo } from "./doc";
 import { porGeracao } from "./geracao";
 import { t } from "./i18n";
-import { htmlEstrutura, htmlValores, lerRegistros, mesmoArquivo, travarPar as travar, type DiffArquivos, type DiffEstrutura } from "./diff";
+import { criarComparar, type Opcoes as OpcoesComparar } from "./vistaComparar";
+import { htmlValores, lerRegistros, mesmoArquivo, travarPar as travar, type DiffArquivos, type DiffEstrutura } from "./diff";
 import { htmlLinha, marcar, parMarcado, type Linha } from "./linhaTempo";
 import { escAtributo } from "./texto";
 
@@ -25,7 +27,7 @@ interface Andamento {
   resultado: DiffArquivos | null;
 }
 
-export interface Opcoes {
+export interface Opcoes extends Omit<OpcoesComparar, "abrir"> {
   fmt: (n: number) => string;
   icone: (id: string) => string;
   /** Abas com documento aberto, na ordem da barra; `caminho` é o aberto agora (arquivo ou consulta). */
@@ -34,6 +36,8 @@ export interface Opcoes {
   erro: (e: unknown) => string;
   /** Abre cada caminho numa aba (já concedido) e devolve o doc de cada um, `null` se não abriu. */
   abrir: (caminhos: string[]) => Promise<(number | null)[]>;
+  /** Abre o lugar de um dos dois arquivos nos Registros. */
+  irPara: OpcoesComparar["abrir"];
   /** Volta para a vista Diff (abrir uma aba troca de vista). */
   irParaDiff: () => void;
   /** Botão do estado vazio (só uma aba): abre outro arquivo para comparar. */
@@ -51,10 +55,10 @@ export function criarDiff(el: HTMLElement, o: Opcoes) {
       <label class="df-par">${x.depois}<select id="df-depois"></select></label>
       <label>${x.tipo}<select id="df-tipo"><option value="estrutura">${x.estrutura}</option><option value="valores">${x.valores}</option><option value="linha">${x.linhaDoTempo}</option></select></label>
       <fieldset id="df-registros" hidden><legend>${x.registros}</legend>
-        <label>${x.registroAntes}<input id="df-ra" inputmode="numeric" size="6"></label>
-        <label>${x.registroDepois}<input id="df-rd" inputmode="numeric" size="6"></label>
+        <label>${x.registroAntes}<input id="df-ra" inputmode="numeric" placeholder="${x.todos}"></label>
+        <label>${x.registroDepois}<input id="df-rd" inputmode="numeric" placeholder="${x.todos}"></label>
       </fieldset>
-      <div class="acts df-par"><button class="btn" id="df-comparar" type="button">${o.icone("check")}<span>${x.comparar}</span></button></div>
+      <div class="acts" id="df-acao" hidden><button class="btn" id="df-comparar" type="button">${o.icone("check")}<span>${x.comparar}</span></button></div>
       <div class="acts" id="df-linha" hidden><button class="btn" id="df-pasta" type="button"><span>${x.pasta}</span></button><button class="btn" id="df-marcados" type="button" disabled>${o.icone("check")}<span>${x.compararMarcados}</span></button></div>
     </div>
     <p class="check" id="df-status" role="status" aria-live="polite"></p>
@@ -63,12 +67,14 @@ export function criarDiff(el: HTMLElement, o: Opcoes) {
   const [antesEl, depoisEl, tipoEl] = ["df-antes", "df-depois", "df-tipo"].map((id) => q<HTMLSelectElement>(id));
   const [raEl, rdEl] = [q<HTMLInputElement>("df-ra"), q<HTMLInputElement>("df-rd")];
   const registrosEl = q("df-registros");
+  const acaoEl = q("df-acao");
   const comparar = q<HTMLButtonElement>("df-comparar");
   const statusEl = q("df-status");
   const resEl = q("df-res");
   const linhaEl = q("df-linha");
   const marcadosEl = q<HTMLButtonElement>("df-marcados");
   const vazioEl = q("df-vazio");
+  const relatorio = criarComparar(resEl, { faixas: o.faixas, destacar: o.destacar, abrir: o.irPara });
   const toolsEl = el.querySelector<HTMLElement>(".tools")!;
   q("df-abrir").addEventListener("click", o.abrirOutro);
   /** Última linha do tempo recebida e os pontos marcados nela (índices de `passos`). */
@@ -129,10 +135,8 @@ export function criarDiff(el: HTMLElement, o: Opcoes) {
       resEl.innerHTML = "";
       return estado(`<span>${x.inferindo}</span>`);
     }
-    const h = htmlEstrutura(r, x, o.fmt);
-    const quebra = r.mudancas.some((m) => m.classe === "quebra");
-    estado(`${o.icone(quebra ? "alert" : "check")}<span>${h.resumo}</span>`, quebra ? "bad" : "");
-    resEl.innerHTML = h.html;
+    estado("");
+    relatorio.mostrar(r, [a, b]);
   }
 
   async function valores(): Promise<void> {
@@ -205,6 +209,7 @@ export function criarDiff(el: HTMLElement, o: Opcoes) {
 
   /** Para o diff de valores ou a linha do tempo em curso (sair da vista, fechar aba, Esc). */
   function parar(): void {
+    relatorio.parar();
     if (eventos.atual) {
       eventos.fixar(0);
       void chamar("cancelar_diff_valores").catch(() => {});
@@ -218,10 +223,13 @@ export function criarDiff(el: HTMLElement, o: Opcoes) {
   /** Mostra os controles do tipo escolhido: o par de abas ou a pasta da linha do tempo. */
   const modoTipo = () => {
     const l = tipoEl.value === "linha";
-    registrosEl.hidden = tipoEl.value !== "valores";
+    registrosEl.hidden = acaoEl.hidden = tipoEl.value !== "valores";
+    el.classList.toggle("relatorio", tipoEl.value === "estrutura");
     linhaEl.hidden = !l;
     for (const e of el.querySelectorAll<HTMLElement>(".df-par")) e.hidden = l;
   };
+
+  modoTipo();
 
   const falhou = (e: unknown) => o.avisar(o.erro(e));
   const mudouPar = () => {
