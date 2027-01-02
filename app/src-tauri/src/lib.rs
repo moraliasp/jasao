@@ -22,7 +22,7 @@ use nucleo::arvore::{Formatado, Linha, MAX_FORMATADO};
 use nucleo::consulta::Consulta;
 use nucleo::filtro::{self, Criterio, FalhaFiltro as FalhaFiltragem};
 use nucleo::laudo::Laudo;
-use nucleo::regua::{Baldes, Legenda};
+use nucleo::regua::{Camadas, Legenda, Partes};
 use nucleo::resumo::{self, Conteudo, Progresso};
 use nucleo::tabela::{self, Coluna, FalhaOrdem, Indisponivel, Ordem, Tabela};
 use nucleo::transformar::{self, Fonte, Mascara, Saida, Transformacao};
@@ -104,6 +104,10 @@ struct Doc {
     filtro: Mutex<EstadoFiltro>,
     /// Cancela o perfil em curso quando outro caminho é pedido.
     perfil: Mutex<Arc<AtomicBool>>,
+    /// O mesmo para o relatório de abertura e para a prova aberta ao lado dele.
+    relatorio: Mutex<Arc<AtomicBool>>,
+    prova: Mutex<Arc<AtomicBool>>,
+    capitulo: Mutex<Arc<AtomicBool>>,
     /// Modo seguir (arquivo vivo): a cópia que cresce; `None` antes do 1º `seguir`. Pausar
     /// não a solta: ao retomar, ela confere o original contra a última leitura.
     vivo: Mutex<Option<nucleo::Vivo>>,
@@ -230,6 +234,36 @@ struct EstadoConsulta {
     cancelar: Arc<AtomicBool>,
     /// JSONL temporário com o resultado da última consulta.
     arquivo: Option<PathBuf>,
+    /// De que linha veio cada resultado de `arquivo`; `None` num documento único ou acima do teto.
+    linhas: Option<Arc<[u32]>>,
+    /// O resultado aberto no lugar do arquivo; `None` com o próprio arquivo aberto.
+    aberta: Option<Aberta>,
+}
+
+/// Resultado de consulta aberto: o que a coluna de solo ainda precisa saber do arquivo original.
+#[derive(Clone)]
+struct Aberta {
+    marcas: Arc<[AtomicU8]>,
+    legenda: Option<Legenda>,
+    linhas: Option<Arc<[u32]>>,
+}
+
+/// A cor de cada resultado é a da linha de onde ele veio; a legenda conta só os resultados.
+fn herdar(de: &Aberta, linhas: &[u32], marcas: &[AtomicU8]) -> Option<Legenda> {
+    let mut conta = [0u64; nucleo::regua::OUTROS as usize + 1];
+    for (m, l) in marcas.iter().zip(linhas) {
+        let cor = de.marcas.get(*l as usize).map_or(0, |c| c.load(Relaxed));
+        if let Some(n) = conta.get_mut(cor as usize) {
+            m.store(cor, Relaxed);
+            *n += 1;
+        }
+    }
+    let mut legenda = de.legenda.clone()?;
+    for (v, n) in legenda.variantes.iter_mut().zip(&conta[1..]) {
+        v.1 = *n;
+    }
+    legenda.outros = conta[nucleo::regua::OUTROS as usize];
+    Some(legenda)
 }
 
 impl EstadoConsulta {
@@ -240,6 +274,7 @@ impl EstadoConsulta {
         self.cancelar.store(true, Relaxed);
         self.cancelar = Arc::new(AtomicBool::new(false));
         self.geracao += 1;
+        self.linhas = None;
         if let Some(a) = self.arquivo.take() {
             let _ = std::fs::remove_file(a);
         }
@@ -358,6 +393,8 @@ struct Varredura {
     legenda: Option<Legenda>,
     /// A 2ª passada acabou (com ou sem discriminador): a régua já tem as cores finais.
     coloriu: bool,
+    /// JSON único: as partes do topo (`nucleo::regua::partes`). Chega antes da inferência.
+    partes: Option<Partes>,
     /// Estrutura inferida (modo Estrutura); chega junto com `campos`.
     estrutura: Option<Arc<Estrutura>>,
     /// A inferência crua e o arquivo dela, para Exportar (gerar e validar); chega com `estrutura`.
@@ -379,6 +416,7 @@ struct Andamento {
     registros: Option<u64>,
     legenda: Option<Legenda>,
     coloriu: bool,
+    partes: Option<Partes>,
     /// A inferência acabou: os comandos `estrutura` e `laudo` já têm resposta.
     inferiu: bool,
     /// A Tabela foi montada (ou recusada): o comando `tabela` já tem resposta. Vem depois de
@@ -395,6 +433,7 @@ impl Varredura {
             registros: self.estrutura.as_ref().map(|e| e.registros),
             legenda: self.legenda.clone(),
             coloriu: self.coloriu,
+            partes: self.partes.clone(),
             inferiu: self.estrutura.is_some(),
             tabelou: self.tabela.is_some(),
         })
@@ -436,8 +475,10 @@ impl Doc {
         if let Ok(mut f) = self.filtro.lock() {
             f.reiniciar();
         }
-        if let Ok(p) = self.perfil.lock() {
-            p.store(true, Relaxed);
+        for c in [&self.perfil, &self.relatorio, &self.prova, &self.capitulo] {
+            if let Ok(p) = c.lock() {
+                p.store(true, Relaxed);
+            }
         }
     }
 }
@@ -445,6 +486,12 @@ impl Doc {
 /// Abre `caminho` (ou o exemplo embutido `exemplo:<nome>`), com erro legível para pasta.
 fn abrir_linhas(caminho: &str) -> Result<ArquivoLinhas, String> {
     abrir_linhas_com(caminho, &Opcoes::default())
+}
+
+/// O mesmo arquivo por caminhos diferentes: no macOS o temporário é `/var`, que o `autorizado`
+/// resolve para `/private/var`.
+fn mesmo_arquivo(a: &Path, b: &Path) -> bool {
+    a == b || matches!((a.canonicalize(), b.canonicalize()), (Ok(a), Ok(b)) if a == b)
 }
 
 /// Erros da descompactação que a interface traduz (e, na razão, pergunta se abre assim mesmo).
@@ -841,6 +888,30 @@ async fn abrir<R: Runtime>(
         &estado,
     )?);
     let novo = id.is_none();
+    if let Some(id) = id {
+        let doc = estado.doc(id)?;
+        let mut c = doc.consulta.lock().map_err(|e| e.to_string())?;
+        let resultado = c
+            .arquivo
+            .as_deref()
+            .is_some_and(|a| mesmo_arquivo(a, Path::new(&caminho)));
+        // De um resultado para outro, a base continua sendo a do arquivo.
+        let base = match c.aberta.take() {
+            Some(a) => a,
+            None => {
+                let v = doc.varredura.lock().map_err(|e| e.to_string())?;
+                Aberta {
+                    marcas: Arc::clone(&v.marcas),
+                    legenda: v.legenda.clone(),
+                    linhas: None,
+                }
+            }
+        };
+        c.aberta = resultado.then(|| Aberta {
+            linhas: c.linhas.clone(),
+            ..base
+        });
+    }
     // Lida depois do mapa: se o arquivo mudar entre os dois, o 1º `seguir` reabre à toa, mas
     // nunca acrescenta a um arquivo trocado.
     let marca = nucleo::Marca::ler(&caminho, arvore.arquivo().cru().len() as u64).ok();
@@ -888,6 +959,9 @@ fn instalar<R: Runtime>(
                 ordem: Default::default(),
                 filtro: Default::default(),
                 perfil: Default::default(),
+                relatorio: Default::default(),
+                prova: Default::default(),
+                capitulo: Default::default(),
                 vivo: Default::default(),
                 marca: Default::default(),
             });
@@ -903,8 +977,15 @@ fn instalar<R: Runtime>(
     let linhas = arquivo.linhas();
     // JSON em várias linhas: "linhas inválidas" não faz sentido (ver `Conteudo`).
     let pular = conteudo == Conteudo::JsonVariasLinhas;
-    // Sem régua para um JSON só (decisão 2 do micronavegador): nem 2ª passada.
-    let colorir = !pular && conteudo != Conteudo::JsonUnico;
+    // Um JSON só: a coluna mostra as partes do topo, e não há 2ª passada.
+    let unico = pular || conteudo == Conteudo::JsonUnico;
+    let colorir = !unico;
+    let aberta = doc
+        .consulta
+        .lock()
+        .map_err(|e| e.to_string())?
+        .aberta
+        .clone();
     let cancelar = Arc::new(AtomicBool::new(false));
     let marcas: Arc<[AtomicU8]> = nucleo::regua::marcas(linhas).into();
     let geracao = {
@@ -925,6 +1006,7 @@ fn instalar<R: Runtime>(
         v.marcas = Arc::clone(&marcas);
         v.legenda = None;
         v.coloriu = false;
+        v.partes = None;
         v.estrutura = None;
         v.inferencia = None;
         v.laudo = None;
@@ -957,6 +1039,9 @@ fn instalar<R: Runtime>(
                 avisar(&|v| v.progresso = Some(p))
             });
         }
+        if unico && let Some(partes) = nucleo::regua::partes(&arquivo, &cancelar) {
+            avisar(&|v| v.partes = Some(partes.clone()));
+        }
         let inf = nucleo::estrutura::inferir(arquivo.bytes(), &cancelar, |_| {});
         if inf.cancelado || cancelar.load(Relaxed) {
             return;
@@ -979,6 +1064,16 @@ fn instalar<R: Runtime>(
             return;
         }
         avisar(&|v| v.tabela = Some(tabela.clone()));
+        if let Some(a) = &aberta
+            && let Some(linhas) = &a.linhas
+        {
+            let legenda = herdar(a, linhas, &marcas);
+            avisar(&|v| {
+                v.legenda = legenda.clone();
+                v.coloriu = true;
+            });
+            return;
+        }
         let escolhido = nucleo::regua::escolher(&ds).filter(|_| colorir);
         if let Some(d) = escolhido
             && !nucleo::regua::colorir(&arquivo, d, &marcas, &cancelar)
@@ -1257,19 +1352,91 @@ async fn perfil(
         .into_iter()
         .nth(indice)
         .ok_or_else(|| format!("caminho {indice} não existe"))?;
-    let cancelar = Arc::new(AtomicBool::new(false));
-    {
-        let doc = estado.doc(id)?;
-        let mut atual = doc.perfil.lock().map_err(|e| e.to_string())?;
-        atual.store(true, Relaxed);
-        *atual = Arc::clone(&cancelar);
-    }
+    let cancelar = substituir(&estado.doc(id)?.perfil)?;
     let p = tauri::async_runtime::spawn_blocking(move || {
         nucleo::perfil::perfil(&inf, arquivo.bytes(), &c, &cancelar)
     })
     .await
     .map_err(|e| e.to_string())?;
     Ok((!p.cancelado).then_some(p))
+}
+
+/// Cancela o pedido em curso e devolve o sinal do novo.
+fn substituir(atual: &Mutex<Arc<AtomicBool>>) -> Result<Arc<AtomicBool>, String> {
+    let novo = Arc::new(AtomicBool::new(false));
+    let mut atual = atual.lock().map_err(|e| e.to_string())?;
+    atual.store(true, Relaxed);
+    *atual = Arc::clone(&novo);
+    Ok(novo)
+}
+
+/// Achados da tela de abertura (ver `nucleo::relatorio`), numa varredura fora da thread da
+/// interface. `None` se a inferência não acabou, parou no meio ou o pedido foi substituído.
+#[tauri::command]
+async fn relatorio(
+    id: u32,
+    estado: State<'_, Estado>,
+) -> Result<Option<nucleo::relatorio::Relatorio>, String> {
+    let Some((inf, arquivo)) = inferencia(&estado, id)? else {
+        return Ok(None);
+    };
+    let cancelar = substituir(&estado.doc(id)?.relatorio)?;
+    tauri::async_runtime::spawn_blocking(move || {
+        nucleo::relatorio::gerar(arquivo.bytes(), &inf, &cancelar)
+    })
+    .await
+    .map_err(|e| e.to_string())
+}
+
+/// Um formato do relatório por dentro, com o schema dele conferido (ver `nucleo::capitulo`).
+#[tauri::command]
+async fn capitulo(
+    id: u32,
+    formato: String,
+    estado: State<'_, Estado>,
+) -> Result<Option<nucleo::capitulo::Capitulo>, String> {
+    let Some((inf, arquivo)) = inferencia(&estado, id)? else {
+        return Ok(None);
+    };
+    let cancelar = substituir(&estado.doc(id)?.capitulo)?;
+    tauri::async_runtime::spawn_blocking(move || {
+        nucleo::capitulo::gerar(&arquivo, &inf, &formato, &cancelar)
+    })
+    .await
+    .map_err(|e| e.to_string())?
+}
+
+/// De onde saiu uma frase do relatório (ver `nucleo::prova`), com a cor de cada registro.
+/// Com `formato`, só os registros dele contam.
+/// `k` é em quantas faixas a coluna se divide. Pedido novo cancela o anterior, que volta `None`.
+#[tauri::command]
+async fn prova(
+    id: u32,
+    pergunta: nucleo::prova::Pergunta,
+    formato: Option<String>,
+    k: usize,
+    estado: State<'_, Estado>,
+) -> Result<Option<nucleo::prova::Prova>, String> {
+    let Some((inf, arquivo)) = inferencia(&estado, id)? else {
+        return Ok(None);
+    };
+    let cancelar = substituir(&estado.doc(id)?.prova)?;
+    let marcas = marcas_atuais(&estado, id)?;
+    tauri::async_runtime::spawn_blocking(move || {
+        let k = k.clamp(1, MAX_BALDES);
+        let mut p =
+            nucleo::prova::provar(&arquivo, &inf, &pergunta, formato.as_deref(), k, &cancelar)?;
+        // As marcas são por linha: numa lista única, `registro` é outra conta.
+        if inf.entrada == nucleo::estrutura::Entrada::Jsonl {
+            for i in p.iter_mut().flat_map(|p| &mut p.itens) {
+                let m = nucleo::regua::janela(&marcas, i.registro as usize, 1);
+                i.cor = m.first().copied().unwrap_or(0);
+            }
+        }
+        Ok(p)
+    })
+    .await
+    .map_err(|e| e.to_string())?
 }
 
 /// Inferência crua e o arquivo de onde veio (Exportar gera e valida a partir dela).
@@ -1585,6 +1752,14 @@ struct DiffEstrutura {
     iguais: Vec<String>,
     /// Registros inválidos ignorados `[antes, depois]`.
     invalidas: [u64; 2],
+    /// As duas versões são JSONL.
+    jsonl: bool,
+    /// Linhas do JSONL (ou itens da lista) de cada versão.
+    registros: [u64; 2],
+    /// Linhas consertadas e linhas que quebraram; `None` se as versões não casam linha a linha.
+    linhas: Option<[nucleo::versoes::Linhas; 2]>,
+    /// O Zod de cada versão.
+    schemas: [String; 2],
 }
 
 /// Diff de estrutura com a taxonomia do núcleo; `None` enquanto alguma inferência não acabou.
@@ -1595,16 +1770,59 @@ fn diff_estrutura(
     estado: State<'_, Estado>,
 ) -> Result<Option<DiffEstrutura>, String> {
     use nucleo::diff::{diff, iguais};
-    let (Some((a, _)), Some((b, _))) = (inferencia(&estado, antes)?, inferencia(&estado, depois)?)
+    let (Some((a, fa)), Some((b, fb))) =
+        (inferencia(&estado, antes)?, inferencia(&estado, depois)?)
     else {
         return Ok(None);
     };
     let ms = diff(&a.resumo, &b.resumo);
+    let jsonl = |i: &nucleo::estrutura::Inferencia| i.entrada == nucleo::estrutura::Entrada::Jsonl;
+    let n = |i: &nucleo::estrutura::Inferencia, q: &ArquivoLinhas| match jsonl(i) {
+        true => q.linhas() as u64,
+        false => i.resumo.registros(),
+    };
+    let linhas = if jsonl(&a) && jsonl(&b) {
+        nucleo::versoes::quebradas(
+            &marcas_atuais(&estado, antes)?,
+            &marcas_atuais(&estado, depois)?,
+        )
+    } else {
+        None
+    };
+    let opcoes = nucleo::exportar::Opcoes::default();
     Ok(Some(DiffEstrutura {
+        jsonl: jsonl(&a) && jsonl(&b),
+        registros: [n(&a, &fa), n(&b, &fb)],
+        linhas,
+        schemas: [&a, &b].map(|i| nucleo::exportar::zod(&i.resumo, opcoes)),
         iguais: iguais(&a.resumo, &b.resumo, &ms),
         invalidas: [a.resumo.invalidas.n, b.resumo.invalidas.n],
         mudancas: ms.into_iter().map(mudanca_ui).collect(),
     }))
+}
+
+/// Onde a mudança `qual` do diff de estrutura aparece, com o mesmo registro nas duas versões.
+/// Pedido novo cancela o anterior, que volta `None`.
+#[tauri::command]
+async fn prova_mudanca(
+    antes: u32,
+    depois: u32,
+    qual: usize,
+    k: usize,
+    estado: State<'_, Estado>,
+) -> Result<Option<nucleo::versoes::ProvaMudanca>, String> {
+    let (Some((ia, fa)), Some((ib, fb))) =
+        (inferencia(&estado, antes)?, inferencia(&estado, depois)?)
+    else {
+        return Ok(None);
+    };
+    let cancelar = substituir(&estado.doc(antes)?.prova)?;
+    tauri::async_runtime::spawn_blocking(move || {
+        let k = k.clamp(1, MAX_BALDES);
+        nucleo::versoes::provar_mudanca((&fa, &ia), (&fb, &ib), qual, k, &cancelar)
+    })
+    .await
+    .map_err(|e| e.to_string())?
 }
 
 fn mudanca_ui(m: nucleo::diff::Mudanca) -> MudancaUi {
@@ -2434,13 +2652,41 @@ fn marcas_atuais(estado: &Estado, id: u32) -> Result<Arc<[AtomicU8]>, String> {
     Ok(Arc::clone(&v.marcas))
 }
 
-/// A régua do micronavegador em até `k` baldes (ver `nucleo::regua::baldes`).
+/// Resultado de consulta e a linha de origem (base 0) de cada registro dele.
+type ComOrigem = (Aberta, Arc<[u32]>);
+
+/// O resultado de consulta aberto com a origem das linhas conhecida.
+fn origem_aberta(estado: &Estado, id: u32) -> Result<Option<ComOrigem>, String> {
+    let doc = estado.doc(id)?;
+    let c = doc.consulta.lock().map_err(|e| e.to_string())?;
+    Ok(c.aberta
+        .as_ref()
+        .and_then(|a| Some((a.clone(), Arc::clone(a.linhas.as_ref()?)))))
+}
+
+/// A coluna de solo em até `k` faixas (ver `nucleo::regua::camadas`). Com um resultado de
+/// consulta aberto, é a do arquivo de onde ele veio.
 #[tauri::command]
-fn regua(id: u32, k: usize, estado: State<'_, Estado>) -> Result<Baldes, String> {
-    Ok(nucleo::regua::baldes(
-        &marcas_atuais(&estado, id)?,
-        k.min(MAX_BALDES),
-    ))
+fn regua(id: u32, k: usize, estado: State<'_, Estado>) -> Result<Camadas, String> {
+    let marcas = match origem_aberta(&estado, id)? {
+        Some((a, _)) => a.marcas,
+        None => marcas_atuais(&estado, id)?,
+    };
+    Ok(nucleo::regua::camadas(&marcas, k.min(MAX_BALDES)))
+}
+
+/// Resultado de consulta aberto: quantas linhas tem o arquivo e, em `u32` little-endian depois
+/// desse número, a linha de onde veio cada resultado. Vazio sem resultado ou sem origem conhecida.
+#[tauri::command]
+fn origem(id: u32, estado: State<'_, Estado>) -> Result<tauri::ipc::Response, String> {
+    let bytes = match origem_aberta(&estado, id)? {
+        None => Vec::new(),
+        Some((a, linhas)) => std::iter::once(a.marcas.len() as u32)
+            .chain(linhas.iter().copied())
+            .flat_map(u32::to_le_bytes)
+            .collect(),
+    };
+    Ok(tauri::ipc::Response::new(bytes))
 }
 
 /// Marca de cada registro `[inicio, inicio + quantidade)`: o ponto de cor ao lado dele.
@@ -2696,11 +2942,18 @@ async fn consultar<R: Runtime>(
         let mut fim = filho::rodar(&filtro, &caminho, &destino, sal, &cancelar, |a| {
             avisar(AndamentoConsulta { geracao, ..a })
         });
-        // Consulta mais nova, fechada ou documento fechado: o resultado não serve a ninguém.
-        let atual = doc
-            .upgrade()
-            .is_some_and(|d| d.consulta.lock().is_ok_and(|c| c.geracao == geracao));
+        let linhas = filho::ler_origem(&destino);
         let serve = fim.falha.is_none() && !fim.cancelado;
+        // Consulta mais nova, fechada ou documento fechado: o resultado não serve a ninguém.
+        let atual = doc.upgrade().is_some_and(|d| {
+            d.consulta.lock().is_ok_and(|mut c| {
+                let atual = c.geracao == geracao;
+                if atual && serve {
+                    c.linhas = linhas.filter(|l| l.len() as u64 == fim.resultados);
+                }
+                atual
+            })
+        });
         if !atual || !serve {
             let _ = std::fs::remove_file(&destino);
         }
@@ -3060,10 +3313,23 @@ fn achados(
 #[tauri::command]
 fn regua_busca(id: u32, k: usize, estado: State<'_, Estado>) -> Result<Vec<usize>, String> {
     let doc = estado.doc(id)?;
-    let registros = doc.com(|a| a.registros())?.max(1);
+    let origem = origem_aberta(&estado, id)?;
+    let registros = match &origem {
+        Some((a, _)) => a.marcas.len(),
+        None => doc.com(|a| a.registros())?,
+    }
+    .max(1);
+    let linha = |r: usize| match &origem {
+        Some((_, l)) => l.get(r).map_or(0, |l| *l as usize),
+        None => r,
+    };
     let k = k.clamp(1, MAX_BALDES);
     let b = doc.busca.lock().map_err(|e| e.to_string())?;
-    let mut baldes: Vec<usize> = b.achados.iter().map(|a| a.linha * k / registros).collect();
+    let mut baldes: Vec<usize> = b
+        .achados
+        .iter()
+        .map(|a| linha(a.linha) * k / registros)
+        .collect();
     baldes.dedup();
     Ok(baldes)
 }
@@ -3101,10 +3367,14 @@ fn comandos<R: Runtime>(b: Builder<R>) -> Builder<R> {
             formatado,
             migalhas,
             regua,
+            origem,
             marcas,
             estrutura,
             laudo,
             perfil,
+            relatorio,
+            prova,
+            capitulo,
             tabela,
             tabela_linhas,
             ordenar,
@@ -3129,6 +3399,7 @@ fn comandos<R: Runtime>(b: Builder<R>) -> Builder<R> {
             validar_com_schema,
             salvar_exportado,
             diff_estrutura,
+            prova_mudanca,
             diff_valores,
             cancelar_diff_valores,
             escolher_pasta,
@@ -3833,7 +4104,12 @@ mod testes {
         let e = em("estrutura", json!({})).unwrap();
         for i in 0..e["caminhos"].as_array().unwrap().len() {
             em("perfil", json!({ "indice": i })).unwrap();
+            for tipo in ["tem", "falta"] {
+                let p = json!({"tipo": tipo, "indice": i, "formato": null});
+                em("prova", json!({"pergunta": p, "k": 10})).unwrap();
+            }
         }
+        em("relatorio", json!({})).unwrap();
         let t = em("tabela", json!({})).unwrap();
         let colunas: Vec<usize> = (0..t["colunas"].as_array().unwrap().len()).collect();
         em(
@@ -4247,7 +4523,7 @@ mod testes {
             json!({"conteudo": "objetos", "bytes": 22, "linhas": 2, "geracao": 1,
                    "varridas": 2, "total": 2, "invalidas": 1, "vazias": 0, "fim": true,
                    "cancelado": false, "campos": 1, "registros": 1, "legenda": null, "coloriu": true, "inferiu": true,
-                   "tabelou": true})
+                   "tabelou": true, "partes": null})
         );
         // Estrutura: a linha inválida não vira registro; `.a[]` com a 1ª linha de cada tipo.
         assert_eq!(
@@ -4485,7 +4761,11 @@ mod testes {
         );
         assert_eq!(
             em(2, "regua", json!({"k": 2})),
-            Ok(json!({"cores": [1, 1], "invalidas": [[1, 1, 3]]}))
+            Ok(json!({
+                "faixas": [[0, 1, 1, 0, 0, 0], [0, 1, 0, 0, 0, 0]],
+                "invalidas": [[1, 1, 3]],
+                "vazias": []
+            }))
         );
         // Cada aba tem a sua: a do documento 1 não mudou com o 2.
         assert_eq!(em(1, "estrutura", json!({})).unwrap()["registros"], 1);
@@ -4526,6 +4806,37 @@ mod testes {
             (json!(2), json!([1]), json!(false))
         );
         assert!(em(2, "perfil", json!({"indice": 99})).is_err());
+
+        // Relatório e a prova de uma frase dele, com a cor da camada de cada registro.
+        let r = em(2, "relatorio", json!({})).unwrap();
+        assert_eq!(
+            (&r["registros"], &r["indice_formato"]),
+            (&json!(3), &json!(1))
+        );
+        let prova = |p: Value| em(2, "prova", json!({"pergunta": p, "k": 10}));
+        let p = prova(json!({"tipo": "valor", "indice": 1, "valor": "\"y\""})).unwrap();
+        assert_eq!((&p["total"], &p["posicoes"]), (&json!(1), &json!([1])));
+        let i = &p["itens"][0];
+        assert_eq!(
+            (&i["registro"], &i["marca"], &i["cor"]),
+            (&json!(1), &json!("\"y\""), &json!(2))
+        );
+        assert!(prova(json!({"tipo": "tem", "indice": 99})).is_err());
+        // Capítulo do formato, e a mesma pergunta só nos registros dele.
+        let c = em(2, "capitulo", json!({"formato": "y"})).unwrap();
+        assert_eq!(
+            (&c["registros"], &c["conferencia"]["passam"]),
+            (&json!(1), &json!(1))
+        );
+        assert!(
+            c["codigo"]["zod"]
+                .as_str()
+                .unwrap()
+                .contains("z.literal(\"y\")")
+        );
+        assert!(em(2, "capitulo", json!({"formato": "não há"})).is_err());
+        let tem = json!({"pergunta": {"tipo": "tem", "indice": 1}, "formato": "y", "k": 10});
+        assert_eq!(em(2, "prova", tem).unwrap()["posicoes"], json!([1]));
 
         // Filtro: varre em 2º plano e avisa o fim por `filtragem`; a Tabela passa a só ter os
         // filtrados, e a navegação da Árvore acha cada um.
@@ -4748,6 +5059,26 @@ mod testes {
         assert_eq!(
             (&l["conteudo"], &l["registros"]),
             (&json!("valores"), &json!(3))
+        );
+        // A coluna segue no arquivo: 4 linhas, e de qual veio cada resultado.
+        let Ok(InvokeResponseBody::Raw(o)) =
+            get_ipc_response(&janela, pedido("origem", json!({"id": 2})))
+        else {
+            panic!("origem sem bytes");
+        };
+        let o: Vec<u32> = o
+            .as_chunks::<4>()
+            .0
+            .iter()
+            .map(|b| u32::from_le_bytes(*b))
+            .collect();
+        assert_eq!((o[0], o.len()), (4, 4), "{o:?}");
+        assert!(o[1..].is_sorted() && o[1..].iter().all(|l| *l < 4), "{o:?}");
+        assert!(
+            !std::path::Path::new(&resultado)
+                .with_extension("origem")
+                .exists(),
+            "a origem ficou no disco"
         );
         // Voltar ao original apaga o resultado.
         assert_eq!(

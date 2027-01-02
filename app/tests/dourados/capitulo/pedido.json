@@ -1,0 +1,145 @@
+{
+  "valor": "pedido",
+  "registros": 345,
+  "campos": [
+    {
+      "caminho": ".codigo",
+      "indice": 102,
+      "exclusivo": true,
+      "regular": true,
+      "tipo": "texto",
+      "inteiro": false,
+      "extremos": null,
+      "valores": []
+    },
+    {
+      "caminho": ".momento",
+      "indice": 92,
+      "exclusivo": false,
+      "regular": true,
+      "tipo": "texto",
+      "inteiro": false,
+      "extremos": null,
+      "valores": []
+    },
+    {
+      "caminho": ".cliente",
+      "indice": 103,
+      "exclusivo": true,
+      "regular": true,
+      "tipo": "texto",
+      "inteiro": false,
+      "extremos": null,
+      "valores": []
+    },
+    {
+      "caminho": ".total",
+      "indice": 110,
+      "exclusivo": true,
+      "regular": true,
+      "tipo": "texto",
+      "inteiro": false,
+      "extremos": [
+        "12.90",
+        "749.37"
+      ],
+      "valores": []
+    },
+    {
+      "caminho": ".pago",
+      "indice": 111,
+      "exclusivo": true,
+      "regular": true,
+      "tipo": "booleano",
+      "inteiro": false,
+      "extremos": null,
+      "valores": [
+        [
+          "true",
+          270
+        ],
+        [
+          "false",
+          75
+        ]
+      ]
+    },
+    {
+      "caminho": ".entrega.prazo_dias",
+      "indice": 113,
+      "exclusivo": true,
+      "regular": true,
+      "tipo": "numero",
+      "inteiro": true,
+      "extremos": [
+        "2",
+        "10"
+      ],
+      "valores": []
+    },
+    {
+      "caminho": ".entrega.rastreio",
+      "indice": 114,
+      "exclusivo": true,
+      "regular": true,
+      "tipo": "texto",
+      "inteiro": false,
+      "extremos": null,
+      "valores": []
+    }
+  ],
+  "campos_mais": 0,
+  "segredos": {
+    "itens": [],
+    "mais": 0
+  },
+  "tipos_mistos": {
+    "itens": [],
+    "mais": 0
+  },
+  "numeros_como_texto": {
+    "itens": [
+      {
+        "caminho": ".itens[].preco",
+        "indice": 109,
+        "n": 849
+      },
+      {
+        "caminho": ".total",
+        "indice": 110,
+        "n": 345
+      }
+    ],
+    "mais": 0
+  },
+  "datas_fora_iso": {
+    "itens": [],
+    "mais": 0
+  },
+  "quase_sempre": {
+    "itens": [],
+    "mais": 0
+  },
+  "nulos": {
+    "itens": [
+      {
+        "caminho": ".entrega",
+        "indice": 112,
+        "n": 61,
+        "de": 345,
+        "linha": 23
+      }
+    ],
+    "mais": 0
+  },
+  "codigo": {
+    "zod": "import { z } from \"zod\";\n\nexport const Pedido = z.object({\n  tipo: z.literal(\"pedido\"),\n  codigo: z.string(),\n  momento: z.string(),\n  cliente: z.string(),\n  itens: z.array(z.object({\n    sku: z.string(),\n    nome: z.string(),\n    qtd: z.int(),\n    preco: z.string().regex(/^-?(0|[1-9][0-9]*)(\\.[0-9]+)?([eE][+-]?[0-9]+)?$/),\n  })),\n  total: z.string().regex(/^-?(0|[1-9][0-9]*)(\\.[0-9]+)?([eE][+-]?[0-9]+)?$/),\n  pago: z.boolean(),\n  entrega: z.object({\n    prazo_dias: z.int(),\n    rastreio: z.string(),\n  }).nullable(),\n});\n\nexport type Pedido = z.infer<typeof Pedido>;\n",
+    "schema": "{\n  \"$schema\": \"https://json-schema.org/draft/2020-12/schema\",\n  \"title\": \"Pedido\",\n  \"type\": \"object\",\n  \"properties\": {\n    \"tipo\": {\n      \"const\": \"pedido\"\n    },\n    \"codigo\": {\n      \"type\": \"string\"\n    },\n    \"momento\": {\n      \"type\": \"string\"\n    },\n    \"cliente\": {\n      \"type\": \"string\"\n    },\n    \"itens\": {\n      \"type\": \"array\",\n      \"items\": {\n        \"type\": \"object\",\n        \"properties\": {\n          \"sku\": {\n            \"type\": \"string\"\n          },\n          \"nome\": {\n            \"type\": \"string\"\n          },\n          \"qtd\": {\n            \"type\": \"integer\"\n          },\n          \"preco\": {\n            \"type\": \"string\",\n            \"pattern\": \"^-?(0|[1-9][0-9]*)(\\\\.[0-9]+)?([eE][+-]?[0-9]+)?$\"\n          }\n        },\n        \"required\": [\"sku\", \"nome\", \"qtd\", \"preco\"]\n      }\n    },\n    \"total\": {\n      \"type\": \"string\",\n      \"pattern\": \"^-?(0|[1-9][0-9]*)(\\\\.[0-9]+)?([eE][+-]?[0-9]+)?$\"\n    },\n    \"pago\": {\n      \"type\": \"boolean\"\n    },\n    \"entrega\": {\n      \"anyOf\": [\n        {\n          \"type\": \"object\",\n          \"properties\": {\n            \"prazo_dias\": {\n              \"type\": \"integer\"\n            },\n            \"rastreio\": {\n              \"type\": \"string\"\n            }\n          },\n          \"required\": [\"prazo_dias\", \"rastreio\"]\n        },\n        {\n          \"type\": \"null\"\n        }\n      ]\n    }\n  },\n  \"required\": [\"tipo\", \"codigo\", \"momento\", \"cliente\", \"itens\", \"total\", \"pago\", \"entrega\"]\n}\n",
+    "ts": "export type Pedido = {\n  tipo: \"pedido\";\n  codigo: string;\n  momento: string;\n  cliente: string;\n  itens: Array<{\n    sku: string;\n    nome: string;\n    qtd: number;\n    preco: string;\n  }>;\n  total: string;\n  pago: boolean;\n  entrega: {\n    prazo_dias: number;\n    rastreio: string;\n  } | null;\n};\n"
+  },
+  "conferencia": {
+    "passam": 345,
+    "falham": 0,
+    "recusados": 0
+  }
+}

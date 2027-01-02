@@ -1,0 +1,300 @@
+{
+  "unidade": "linha",
+  "total": 5000,
+  "registros": 0,
+  "quebradas": {
+    "n": 5000,
+    "linhas": [
+      {
+        "linha": 0,
+        "coluna": 1,
+        "motivo": "aspas_simples"
+      },
+      {
+        "linha": 1,
+        "coluna": 1,
+        "motivo": "aspas_simples"
+      },
+      {
+        "linha": 2,
+        "coluna": 1,
+        "motivo": "aspas_simples"
+      },
+      {
+        "linha": 3,
+        "coluna": 1,
+        "motivo": "aspas_simples"
+      },
+      {
+        "linha": 4,
+        "coluna": 1,
+        "motivo": "aspas_simples"
+      },
+      {
+        "linha": 5,
+        "coluna": 1,
+        "motivo": "aspas_simples"
+      },
+      {
+        "linha": 6,
+        "coluna": 1,
+        "motivo": "aspas_simples"
+      },
+      {
+        "linha": 7,
+        "coluna": 1,
+        "motivo": "aspas_simples"
+      },
+      {
+        "linha": 8,
+        "coluna": 1,
+        "motivo": "aspas_simples"
+      },
+      {
+        "linha": 9,
+        "coluna": 1,
+        "motivo": "aspas_simples"
+      },
+      {
+        "linha": 10,
+        "coluna": 1,
+        "motivo": "aspas_simples"
+      },
+      {
+        "linha": 11,
+        "coluna": 1,
+        "motivo": "aspas_simples"
+      },
+      {
+        "linha": 12,
+        "coluna": 1,
+        "motivo": "aspas_simples"
+      },
+      {
+        "linha": 13,
+        "coluna": 1,
+        "motivo": "aspas_simples"
+      },
+      {
+        "linha": 14,
+        "coluna": 1,
+        "motivo": "aspas_simples"
+      },
+      {
+        "linha": 15,
+        "coluna": 1,
+        "motivo": "aspas_simples"
+      },
+      {
+        "linha": 16,
+        "coluna": 1,
+        "motivo": "aspas_simples"
+      },
+      {
+        "linha": 17,
+        "coluna": 1,
+        "motivo": "aspas_simples"
+      },
+      {
+        "linha": 18,
+        "coluna": 1,
+        "motivo": "aspas_simples"
+      },
+      {
+        "linha": 19,
+        "coluna": 1,
+        "motivo": "aspas_simples"
+      },
+      {
+        "linha": 20,
+        "coluna": 1,
+        "motivo": "aspas_simples"
+      },
+      {
+        "linha": 21,
+        "coluna": 1,
+        "motivo": "aspas_simples"
+      },
+      {
+        "linha": 22,
+        "coluna": 1,
+        "motivo": "aspas_simples"
+      },
+      {
+        "linha": 23,
+        "coluna": 1,
+        "motivo": "aspas_simples"
+      },
+      {
+        "linha": 24,
+        "coluna": 1,
+        "motivo": "aspas_simples"
+      },
+      {
+        "linha": 25,
+        "coluna": 1,
+        "motivo": "aspas_simples"
+      },
+      {
+        "linha": 26,
+        "coluna": 1,
+        "motivo": "aspas_simples"
+      },
+      {
+        "linha": 27,
+        "coluna": 1,
+        "motivo": "aspas_simples"
+      },
+      {
+        "linha": 28,
+        "coluna": 1,
+        "motivo": "aspas_simples"
+      },
+      {
+        "linha": 29,
+        "coluna": 1,
+        "motivo": "aspas_simples"
+      },
+      {
+        "linha": 30,
+        "coluna": 1,
+        "motivo": "aspas_simples"
+      },
+      {
+        "linha": 31,
+        "coluna": 1,
+        "motivo": "aspas_simples"
+      },
+      {
+        "linha": 32,
+        "coluna": 1,
+        "motivo": "aspas_simples"
+      },
+      {
+        "linha": 33,
+        "coluna": 1,
+        "motivo": "aspas_simples"
+      },
+      {
+        "linha": 34,
+        "coluna": 1,
+        "motivo": "aspas_simples"
+      },
+      {
+        "linha": 35,
+        "coluna": 1,
+        "motivo": "aspas_simples"
+      },
+      {
+        "linha": 36,
+        "coluna": 1,
+        "motivo": "aspas_simples"
+      },
+      {
+        "linha": 37,
+        "coluna": 1,
+        "motivo": "aspas_simples"
+      },
+      {
+        "linha": 38,
+        "coluna": 1,
+        "motivo": "aspas_simples"
+      },
+      {
+        "linha": 39,
+        "coluna": 1,
+        "motivo": "aspas_simples"
+      },
+      {
+        "linha": 40,
+        "coluna": 1,
+        "motivo": "aspas_simples"
+      },
+      {
+        "linha": 41,
+        "coluna": 1,
+        "motivo": "aspas_simples"
+      },
+      {
+        "linha": 42,
+        "coluna": 1,
+        "motivo": "aspas_simples"
+      },
+      {
+        "linha": 43,
+        "coluna": 1,
+        "motivo": "aspas_simples"
+      },
+      {
+        "linha": 44,
+        "coluna": 1,
+        "motivo": "aspas_simples"
+      },
+      {
+        "linha": 45,
+        "coluna": 1,
+        "motivo": "aspas_simples"
+      },
+      {
+        "linha": 46,
+        "coluna": 1,
+        "motivo": "aspas_simples"
+      },
+      {
+        "linha": 47,
+        "coluna": 1,
+        "motivo": "aspas_simples"
+      },
+      {
+        "linha": 48,
+        "coluna": 1,
+        "motivo": "aspas_simples"
+      },
+      {
+        "linha": 49,
+        "coluna": 1,
+        "motivo": "aspas_simples"
+      }
+    ],
+    "motivos": [
+      [
+        "aspas_simples",
+        5000
+      ]
+    ]
+  },
+  "vazias": 0,
+  "primeira_vazia": null,
+  "campo_formato": null,
+  "indice_formato": null,
+  "formatos": [],
+  "formatos_mais": 0,
+  "problemas": [],
+  "trechos": [],
+  "segredos": {
+    "itens": [],
+    "mais": 0
+  },
+  "tipos_mistos": {
+    "itens": [],
+    "mais": 0
+  },
+  "numeros_como_texto": {
+    "itens": [],
+    "mais": 0
+  },
+  "datas_fora_iso": {
+    "itens": [],
+    "mais": 0
+  },
+  "quase_sempre": {
+    "itens": [],
+    "mais": 0
+  },
+  "nulos": {
+    "itens": [],
+    "mais": 0
+  },
+  "partes": [],
+  "partes_mais": 0
+}

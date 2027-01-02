@@ -1,0 +1,390 @@
+{
+  "valor": "amostra",
+  "registros": 10,
+  "campos": [
+    {
+      "caminho": ".nome",
+      "indice": 29,
+      "exclusivo": true,
+      "regular": true,
+      "tipo": "texto",
+      "inteiro": false,
+      "extremos": null,
+      "valores": []
+    },
+    {
+      "caminho": ".valor.objeto.a",
+      "indice": 32,
+      "exclusivo": true,
+      "regular": true,
+      "tipo": "numero",
+      "inteiro": true,
+      "extremos": [
+        "1",
+        "1"
+      ],
+      "valores": []
+    },
+    {
+      "caminho": ".valor.string",
+      "indice": 35,
+      "exclusivo": true,
+      "regular": false,
+      "tipo": "texto",
+      "inteiro": false,
+      "extremos": null,
+      "valores": [
+        [
+          "\"texto\"",
+          1
+        ]
+      ]
+    },
+    {
+      "caminho": ".valor.numero_inteiro",
+      "indice": 36,
+      "exclusivo": true,
+      "regular": false,
+      "tipo": "numero",
+      "inteiro": true,
+      "extremos": [
+        "42",
+        "42"
+      ],
+      "valores": []
+    },
+    {
+      "caminho": ".valor.numero_decimal",
+      "indice": 37,
+      "exclusivo": true,
+      "regular": false,
+      "tipo": "numero",
+      "inteiro": false,
+      "extremos": [
+        "-0.125",
+        "-0.125"
+      ],
+      "valores": []
+    },
+    {
+      "caminho": ".valor.verdadeiro",
+      "indice": 38,
+      "exclusivo": true,
+      "regular": false,
+      "tipo": "booleano",
+      "inteiro": false,
+      "extremos": null,
+      "valores": [
+        [
+          "true",
+          1
+        ]
+      ]
+    },
+    {
+      "caminho": ".valor.falso",
+      "indice": 39,
+      "exclusivo": true,
+      "regular": false,
+      "tipo": "booleano",
+      "inteiro": false,
+      "extremos": null,
+      "valores": [
+        [
+          "false",
+          1
+        ]
+      ]
+    },
+    {
+      "caminho": ".valor.nulo",
+      "indice": 40,
+      "exclusivo": true,
+      "regular": false,
+      "tipo": null,
+      "inteiro": false,
+      "extremos": null,
+      "valores": []
+    },
+    {
+      "caminho": ".valor.string_vazia",
+      "indice": 43,
+      "exclusivo": true,
+      "regular": false,
+      "tipo": "texto",
+      "inteiro": false,
+      "extremos": null,
+      "valores": [
+        [
+          "\"\"",
+          1
+        ]
+      ]
+    },
+    {
+      "caminho": ".valor.n1.n2.n3.n4.n5.n6.n7.n8.n9.n10.n11.fundo",
+      "indice": 55,
+      "exclusivo": true,
+      "regular": true,
+      "tipo": "texto",
+      "inteiro": false,
+      "extremos": null,
+      "valores": []
+    },
+    {
+      "caminho": ".valor.acentos",
+      "indice": 56,
+      "exclusivo": true,
+      "regular": false,
+      "tipo": "texto",
+      "inteiro": false,
+      "extremos": null,
+      "valores": []
+    },
+    {
+      "caminho": ".valor.emoji",
+      "indice": 57,
+      "exclusivo": true,
+      "regular": false,
+      "tipo": "texto",
+      "inteiro": false,
+      "extremos": null,
+      "valores": []
+    },
+    {
+      "caminho": ".valor.outras_escritas",
+      "indice": 58,
+      "exclusivo": true,
+      "regular": false,
+      "tipo": "texto",
+      "inteiro": false,
+      "extremos": null,
+      "valores": []
+    },
+    {
+      "caminho": ".valor.escapes",
+      "indice": 59,
+      "exclusivo": true,
+      "regular": false,
+      "tipo": "texto",
+      "inteiro": false,
+      "extremos": null,
+      "valores": []
+    },
+    {
+      "caminho": ".valor.controle_escapado",
+      "indice": 60,
+      "exclusivo": true,
+      "regular": false,
+      "tipo": "texto",
+      "inteiro": false,
+      "extremos": null,
+      "valores": [
+        [
+          "\"\\u0001\\u001f\"",
+          1
+        ]
+      ]
+    },
+    {
+      "caminho": ".valor.fora_do_plano_basico",
+      "indice": 61,
+      "exclusivo": true,
+      "regular": false,
+      "tipo": "texto",
+      "inteiro": false,
+      "extremos": null,
+      "valores": [
+        [
+          "\"𝄞 (clave de sol, U+1D11E)\"",
+          1
+        ]
+      ]
+    },
+    {
+      "caminho": ".valor.separadores_js",
+      "indice": 62,
+      "exclusivo": true,
+      "regular": false,
+      "tipo": "texto",
+      "inteiro": false,
+      "extremos": null,
+      "valores": [
+        [
+          "\"linha parágrafo fim\"",
+          1
+        ]
+      ]
+    },
+    {
+      "caminho": ".valor.zero_negativo",
+      "indice": 63,
+      "exclusivo": true,
+      "regular": false,
+      "tipo": "numero",
+      "inteiro": true,
+      "extremos": [
+        "-0",
+        "-0"
+      ],
+      "valores": []
+    },
+    {
+      "caminho": ".valor.minimo_positivo_double",
+      "indice": 64,
+      "exclusivo": true,
+      "regular": false,
+      "tipo": "numero",
+      "inteiro": false,
+      "extremos": [
+        "5e-324",
+        "5e-324"
+      ],
+      "valores": []
+    },
+    {
+      "caminho": ".valor.maior_double",
+      "indice": 65,
+      "exclusivo": true,
+      "regular": false,
+      "tipo": "numero",
+      "inteiro": false,
+      "extremos": [
+        "1.7976931348623157e308",
+        "1.7976931348623157e308"
+      ],
+      "valores": []
+    },
+    {
+      "caminho": ".valor.alem_do_double",
+      "indice": 66,
+      "exclusivo": true,
+      "regular": false,
+      "tipo": "numero",
+      "inteiro": false,
+      "extremos": [
+        "12345678901234567890",
+        "1e400"
+      ],
+      "valores": []
+    },
+    {
+      "caminho": ".valor.muitas_casas",
+      "indice": 67,
+      "exclusivo": true,
+      "regular": false,
+      "tipo": "numero",
+      "inteiro": false,
+      "extremos": [
+        "3.14159265358979323846264338327950288419716939937510",
+        "3.14159265358979323846264338327950288419716939937510"
+      ],
+      "valores": []
+    },
+    {
+      "caminho": ".valor.maior_seguro_js",
+      "indice": 68,
+      "exclusivo": true,
+      "regular": false,
+      "tipo": "numero",
+      "inteiro": true,
+      "extremos": [
+        "9007199254740991",
+        "9007199254740991"
+      ],
+      "valores": []
+    },
+    {
+      "caminho": ".valor.primeiro_inseguro_js",
+      "indice": 69,
+      "exclusivo": true,
+      "regular": false,
+      "tipo": "numero",
+      "inteiro": true,
+      "extremos": [
+        "9007199254740993",
+        "9007199254740993"
+      ],
+      "valores": []
+    }
+  ],
+  "campos_mais": 20,
+  "segredos": {
+    "itens": [
+      {
+        "caminho": ".valor.token",
+        "indice": 87,
+        "n": 1
+      }
+    ],
+    "mais": 0
+  },
+  "tipos_mistos": {
+    "itens": [
+      {
+        "caminho": ".valor",
+        "indice": 30,
+        "tipos": [
+          [
+            "objeto",
+            8,
+            1
+          ],
+          [
+            "texto",
+            1,
+            7
+          ],
+          [
+            "lista",
+            1,
+            3
+          ]
+        ]
+      },
+      {
+        "caminho": ".valor.array[]",
+        "indice": 34,
+        "tipos": [
+          [
+            "numero",
+            2,
+            1
+          ],
+          [
+            "texto",
+            1,
+            1
+          ]
+        ]
+      }
+    ],
+    "mais": 0
+  },
+  "numeros_como_texto": {
+    "itens": [],
+    "mais": 0
+  },
+  "datas_fora_iso": {
+    "itens": [],
+    "mais": 0
+  },
+  "quase_sempre": {
+    "itens": [],
+    "mais": 0
+  },
+  "nulos": {
+    "itens": [],
+    "mais": 0
+  },
+  "codigo": {
+    "zod": "import { z } from \"zod\";\n\nexport const Amostra = z.object({\n  tipo: z.literal(\"amostra\"),\n  nome: z.string(),\n  valor: z.union([z.string(), z.object({\n    objeto: z.object({\n      a: z.int(),\n    }).optional(),\n    array: z.array(z.union([z.number(), z.string()])).optional(),\n    string: z.string().optional(),\n    numero_inteiro: z.int().optional(),\n    numero_decimal: z.number().optional(),\n    verdadeiro: z.boolean().optional(),\n    falso: z.boolean().optional(),\n    nulo: z.null().optional(),\n    objeto_vazio: z.object({}).optional(),\n    array_vazio: z.array(z.unknown()).optional(),\n    string_vazia: z.string().optional(),\n    n1: z.object({\n      n2: z.object({\n        n3: z.object({\n          n4: z.object({\n            n5: z.object({\n              n6: z.object({\n                n7: z.object({\n                  n8: z.object({\n                    n9: z.object({\n                      n10: z.object({\n                        n11: z.object({\n                          fundo: z.string(),\n                        }),\n                      }),\n                    }),\n                  }),\n                }),\n              }),\n            }),\n          }),\n        }),\n      }),\n    }).optional(),\n    acentos: z.string().optional(),\n    emoji: z.string().optional(),\n    outras_escritas: z.string().optional(),\n    escapes: z.string().optional(),\n    controle_escapado: z.string().optional(),\n    fora_do_plano_basico: z.string().optional(),\n    separadores_js: z.string().optional(),\n    zero_negativo: z.int().optional(),\n    minimo_positivo_double: z.number().optional(),\n    maior_double: z.number().optional(),\n    alem_do_double: z.number().optional(),\n    muitas_casas: z.number().optional(),\n    maior_seguro_js: z.int().optional(),\n    primeiro_inseguro_js: z.number().optional(),\n    quatrocentos_digitos: z.number().optional(),\n    \"chave com espa\\u00e7o\": z.int().optional(),\n    \"\": z.string().optional(),\n    \"a/b~c\": z.string().optional(),\n    \"123\": z.string().optional(),\n    \"a\\u00e7\\u00e3o\": z.string().optional(),\n    \"aspas\\\"dentro\": z.boolean().optional(),\n    criado_em: z.int().optional(),\n    id: z.int().optional(),\n    atualizado_ms: z.int().optional(),\n    ultima_visita: z.string().optional(),\n    cor_marca: z.string().optional(),\n    cor_fundo: z.string().optional(),\n    cor_alerta: z.string().optional(),\n    site: z.string().optional(),\n    logo: z.string().optional(),\n    miniatura: z.string().optional(),\n    token: z.string().optional(),\n    payload_texto: z.string().optional(),\n    a: z.int().optional(),\n  }), z.array(z.int())]),\n  nota: z.string().optional(),\n});\n\nexport type Amostra = z.infer<typeof Amostra>;\n",
+    "schema": "{\n  \"$schema\": \"https://json-schema.org/draft/2020-12/schema\",\n  \"title\": \"Amostra\",\n  \"type\": \"object\",\n  \"properties\": {\n    \"tipo\": {\n      \"const\": \"amostra\"\n    },\n    \"nome\": {\n      \"type\": \"string\"\n    },\n    \"valor\": {\n      \"anyOf\": [\n        {\n          \"type\": \"string\"\n        },\n        {\n          \"type\": \"object\",\n          \"properties\": {\n            \"objeto\": {\n              \"type\": \"object\",\n              \"properties\": {\n                \"a\": {\n                  \"type\": \"integer\"\n                }\n              },\n              \"required\": [\"a\"]\n            },\n            \"array\": {\n              \"type\": \"array\",\n              \"items\": {\n                \"type\": [\"number\", \"string\"]\n              }\n            },\n            \"string\": {\n              \"type\": \"string\"\n            },\n            \"numero_inteiro\": {\n              \"type\": \"integer\"\n            },\n            \"numero_decimal\": {\n              \"type\": \"number\"\n            },\n            \"verdadeiro\": {\n              \"type\": \"boolean\"\n            },\n            \"falso\": {\n              \"type\": \"boolean\"\n            },\n            \"nulo\": {\n              \"type\": \"null\"\n            },\n            \"objeto_vazio\": {\n              \"type\": \"object\",\n              \"properties\": {}\n            },\n            \"array_vazio\": {\n              \"type\": \"array\",\n              \"items\": {}\n            },\n            \"string_vazia\": {\n              \"type\": \"string\"\n            },\n            \"n1\": {\n              \"type\": \"object\",\n              \"properties\": {\n                \"n2\": {\n                  \"type\": \"object\",\n                  \"properties\": {\n                    \"n3\": {\n                      \"type\": \"object\",\n                      \"properties\": {\n                        \"n4\": {\n                          \"type\": \"object\",\n                          \"properties\": {\n                            \"n5\": {\n                              \"type\": \"object\",\n                              \"properties\": {\n                                \"n6\": {\n                                  \"type\": \"object\",\n                                  \"properties\": {\n                                    \"n7\": {\n                                      \"type\": \"object\",\n                                      \"properties\": {\n                                        \"n8\": {\n                                          \"type\": \"object\",\n                                          \"properties\": {\n                                            \"n9\": {\n                                              \"type\": \"object\",\n                                              \"properties\": {\n                                                \"n10\": {\n                                                  \"type\": \"object\",\n                                                  \"properties\": {\n                                                    \"n11\": {\n                                                      \"type\": \"object\",\n                                                      \"properties\": {\n                                                        \"fundo\": {\n                                                          \"type\": \"string\"\n                                                        }\n                                                      },\n                                                      \"required\": [\"fundo\"]\n                                                    }\n                                                  },\n                                                  \"required\": [\"n11\"]\n                                                }\n                                              },\n                                              \"required\": [\"n10\"]\n                                            }\n                                          },\n                                          \"required\": [\"n9\"]\n                                        }\n                                      },\n                                      \"required\": [\"n8\"]\n                                    }\n                                  },\n                                  \"required\": [\"n7\"]\n                                }\n                              },\n                              \"required\": [\"n6\"]\n                            }\n                          },\n                          \"required\": [\"n5\"]\n                        }\n                      },\n                      \"required\": [\"n4\"]\n                    }\n                  },\n                  \"required\": [\"n3\"]\n                }\n              },\n              \"required\": [\"n2\"]\n            },\n            \"acentos\": {\n              \"type\": \"string\"\n            },\n            \"emoji\": {\n              \"type\": \"string\"\n            },\n            \"outras_escritas\": {\n              \"type\": \"string\"\n            },\n            \"escapes\": {\n              \"type\": \"string\"\n            },\n            \"controle_escapado\": {\n              \"type\": \"string\"\n            },\n            \"fora_do_plano_basico\": {\n              \"type\": \"string\"\n            },\n            \"separadores_js\": {\n              \"type\": \"string\"\n            },\n            \"zero_negativo\": {\n              \"type\": \"integer\"\n            },\n            \"minimo_positivo_double\": {\n              \"type\": \"number\"\n            },\n            \"maior_double\": {\n              \"type\": \"number\"\n            },\n            \"alem_do_double\": {\n              \"type\": \"number\"\n            },\n            \"muitas_casas\": {\n              \"type\": \"number\"\n            },\n            \"maior_seguro_js\": {\n              \"type\": \"integer\"\n            },\n            \"primeiro_inseguro_js\": {\n              \"type\": \"integer\"\n            },\n            \"quatrocentos_digitos\": {\n              \"type\": \"integer\"\n            },\n            \"chave com espa\\u00e7o\": {\n              \"type\": \"integer\"\n            },\n            \"\": {\n              \"type\": \"string\"\n            },\n            \"a/b~c\": {\n              \"type\": \"string\"\n            },\n            \"123\": {\n              \"type\": \"string\"\n            },\n            \"a\\u00e7\\u00e3o\": {\n              \"type\": \"string\"\n            },\n            \"aspas\\\"dentro\": {\n              \"type\": \"boolean\"\n            },\n            \"criado_em\": {\n              \"type\": \"integer\"\n            },\n            \"id\": {\n              \"type\": \"integer\"\n            },\n            \"atualizado_ms\": {\n              \"type\": \"integer\"\n            },\n            \"ultima_visita\": {\n              \"type\": \"string\"\n            },\n            \"cor_marca\": {\n              \"type\": \"string\"\n            },\n            \"cor_fundo\": {\n              \"type\": \"string\"\n            },\n            \"cor_alerta\": {\n              \"type\": \"string\"\n            },\n            \"site\": {\n              \"type\": \"string\"\n            },\n            \"logo\": {\n              \"type\": \"string\"\n            },\n            \"miniatura\": {\n              \"type\": \"string\"\n            },\n            \"token\": {\n              \"type\": \"string\"\n            },\n            \"payload_texto\": {\n              \"type\": \"string\"\n            },\n            \"a\": {\n              \"type\": \"integer\"\n            }\n          }\n        },\n        {\n          \"type\": \"array\",\n          \"items\": {\n            \"type\": \"integer\"\n          }\n        }\n      ]\n    },\n    \"nota\": {\n      \"type\": \"string\"\n    }\n  },\n  \"required\": [\"tipo\", \"nome\", \"valor\"]\n}\n",
+    "ts": "export type Amostra = {\n  tipo: \"amostra\";\n  nome: string;\n  valor: string | {\n    objeto?: {\n      a: number;\n    };\n    array?: Array<number | string>;\n    string?: string;\n    numero_inteiro?: number;\n    numero_decimal?: number;\n    verdadeiro?: boolean;\n    falso?: boolean;\n    nulo?: null;\n    objeto_vazio?: Record<string, unknown>;\n    array_vazio?: Array<unknown>;\n    string_vazia?: string;\n    n1?: {\n      n2: {\n        n3: {\n          n4: {\n            n5: {\n              n6: {\n                n7: {\n                  n8: {\n                    n9: {\n                      n10: {\n                        n11: {\n                          fundo: string;\n                        };\n                      };\n                    };\n                  };\n                };\n              };\n            };\n          };\n        };\n      };\n    };\n    acentos?: string;\n    emoji?: string;\n    outras_escritas?: string;\n    escapes?: string;\n    controle_escapado?: string;\n    fora_do_plano_basico?: string;\n    separadores_js?: string;\n    zero_negativo?: number;\n    minimo_positivo_double?: number;\n    maior_double?: number;\n    alem_do_double?: number;\n    muitas_casas?: number;\n    maior_seguro_js?: number;\n    primeiro_inseguro_js?: number;\n    quatrocentos_digitos?: number;\n    \"chave com espa\\u00e7o\"?: number;\n    \"\"?: string;\n    \"a/b~c\"?: string;\n    \"123\"?: string;\n    \"a\\u00e7\\u00e3o\"?: string;\n    \"aspas\\\"dentro\"?: boolean;\n    criado_em?: number;\n    id?: number;\n    atualizado_ms?: number;\n    ultima_visita?: string;\n    cor_marca?: string;\n    cor_fundo?: string;\n    cor_alerta?: string;\n    site?: string;\n    logo?: string;\n    miniatura?: string;\n    token?: string;\n    payload_texto?: string;\n    a?: number;\n  } | Array<number>;\n  nota?: string;\n};\n"
+  },
+  "conferencia": {
+    "passam": 8,
+    "falham": 0,
+    "recusados": 2
+  }
+}

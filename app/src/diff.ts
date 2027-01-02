@@ -1,6 +1,6 @@
 // Modo Diff, lógica pura (roda com `node --test`): desenha o que o núcleo comparou (comandos
 // `diff_estrutura` e `diff_valores`). A classificação quebra × compatível vem pronta do Rust;
-// aqui só agrupa pelo campo `classe` e formata.
+// aqui só se formata. A estrutura como relatório fica em `comparar.ts`.
 import type { Textos } from "./i18n.ts";
 import { visivel } from "./texto.ts";
 
@@ -17,6 +17,19 @@ export interface DiffEstrutura {
   mudancas: Mudanca[];
   iguais: string[];
   invalidas: [number, number];
+  /** Os dois são JSONL: as contagens são de linhas. */
+  jsonl: boolean;
+  /** Linhas ou registros de cada versão. */
+  registros: [number, number];
+  /** Linhas consertadas e linhas que quebraram; `null` se as versões não casam linha a linha. */
+  linhas: [LinhasMudadas, LinhasMudadas] | null;
+  /** O Zod de cada versão. */
+  schemas: [string, string];
+}
+/** `linhas`: as primeiras, base 0. */
+export interface LinhasMudadas {
+  n: number;
+  linhas: number[];
 }
 export interface Diferenca {
   caminho: string;
@@ -49,18 +62,6 @@ export interface DiffArquivos {
 type X = Textos["diff"];
 type Fmt = (n: number) => string;
 
-/** Grupos da tela, na ordem do Rust dentro de cada um. */
-export function agrupar(d: DiffEstrutura) {
-  return {
-    quebra: d.mudancas.filter((m) => m.classe === "quebra"),
-    compativel: d.mudancas.filter((m) => m.classe === "compativel"),
-    igual: d.iguais,
-  };
-}
-
-const grupo = (id: string, titulo: string, n: string, itens: string[]) =>
-  `<section class="dgrupo ${id}" aria-labelledby="dg-${id}"><h3 id="dg-${id}">${titulo} <span>${n}</span></h3><ul>${itens.join("")}</ul></section>`;
-
 /** Uma mudança em `<li>`: caminho, regra, tipos ou variante, e a evidência antes → depois. */
 export function itemMudanca(m: Mudanca, x: X, fmt: Fmt): string {
   const ev = (e: [number, number]) => x.evidencia(fmt(e[0]), fmt(e[1]));
@@ -70,22 +71,6 @@ export function itemMudanca(m: Mudanca, x: X, fmt: Fmt): string {
       ? ` <code>${visivel(m.variante)}</code>`
       : "";
   return `<li><code>${visivel(m.caminho)}</code> <b>${x.regras[m.regra] ?? m.regra}</b>${detalhe} <span class="dev">${ev(m.antes)} → ${ev(m.depois)}</span></li>`;
-}
-
-/** Resumo (texto puro, para o status) e o HTML dos grupos com itens. */
-export function htmlEstrutura(d: DiffEstrutura, x: X, fmt: Fmt): { resumo: string; html: string } {
-  const g = agrupar(d);
-  const resumo = d.mudancas.length
-    ? x.resumoEstrutura(fmt(g.quebra.length), fmt(g.compativel.length), fmt(g.igual.length))
-    : x.semMudanca;
-  const item = (m: Mudanca) => itemMudanca(m, x, fmt);
-  const html = [
-    g.quebra.length ? grupo("quebra", x.grupos.quebra, fmt(g.quebra.length), g.quebra.map(item)) : "",
-    g.compativel.length ? grupo("compativel", x.grupos.compativel, fmt(g.compativel.length), g.compativel.map(item)) : "",
-    g.igual.length ? grupo("igual", x.grupos.igual, fmt(g.igual.length), g.igual.map((c) => `<li><code>${visivel(c)}</code></li>`)) : "",
-  ].join("");
-  const [a, b] = d.invalidas;
-  return { resumo: a || b ? `${resumo} ${x.invalidas(fmt(a), fmt(b))}` : resumo, html };
 }
 
 /** Resumo e HTML do diff de valores: um bloco por registro diferente guardado. */

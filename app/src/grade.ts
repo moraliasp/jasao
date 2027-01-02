@@ -40,6 +40,7 @@ interface Deps {
   mudou: () => void; // seleção ou disponibilidade mudou: painel e rodapé
   erro: (e: unknown) => void;
   fmt: (n: number) => string;
+  linha: (registro: number) => number; // o número dela no arquivo do usuário
 }
 
 const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/"/g, "&quot;");
@@ -126,7 +127,10 @@ export function criarGrade(el: HTMLElement, deps: Deps) {
     try {
       const linhas = await chamar<LinhaT[]>("tabela_linhas", { inicio, quantidade: q, colunas: vis });
       const e = estado();
-      if (e && chaveDe(e, visiveis(e)) === chave) cache = { chave, inicio, linhas };
+      if (e && chaveDe(e, visiveis(e)) === chave) {
+        cache = { chave, inicio, linhas };
+        deps.mudou(); // a linha selecionada passou a ter registro
+      }
     } catch (erro) {
       deps.erro(erro);
       return; // redesenhar pediria de novo, em laço
@@ -157,7 +161,7 @@ export function criarGrade(el: HTMLElement, deps: Deps) {
   function linha(e: Estado, v: number, l: LinhaT | undefined, vis: number[], esquerdas: number[], nFix: number): string {
     const ri = `aria-rowindex="${v + 2}"`;
     if (!l) return `<div class="tr" role="row" ${ri}><div class="td n" role="rowheader" aria-colindex="1"></div></div>`;
-    let html = `<div class="td n" role="rowheader" aria-colindex="1">${fmt(l.registro + 1)}</div>`;
+    let html = `<div class="td n" role="rowheader" aria-colindex="1">${fmt(deps.linha(l.registro))}</div>`;
     if (l.erro) {
       const c = invalida(l, t, fmt);
       const s = e.lin === v ? " sel" : "";
@@ -188,7 +192,7 @@ export function criarGrade(el: HTMLElement, deps: Deps) {
     const n = linhasNaGrade(e.info);
     const vis = visiveis(e);
     const larguras = vis.map((c) => largura(e.info.colunas[c]));
-    const nLarg = Math.round(String(n).length * 7.6 + 20);
+    const nLarg = Math.round(fmt(deps.linha(n - 1)).length * 7.6 + 20);
     const nFix = e.fixas.filter((c) => !e.ocultas.has(c)).length;
     const esquerdas: number[] = [];
     larguras.reduce((x, w, j) => ((esquerdas[j] = x), x + w), nLarg);
@@ -254,7 +258,7 @@ export function criarGrade(el: HTMLElement, deps: Deps) {
     const nFix = e.fixas.filter((c) => !e.ocultas.has(c)).length;
     if (e.col >= nFix) {
       const larg = vis.map((c) => largura(e.info.colunas[c]));
-      const nLarg = Math.round(String(n).length * 7.6 + 20);
+      const nLarg = Math.round(fmt(deps.linha(n - 1)).length * 7.6 + 20);
       const fixo = nLarg + larg.slice(0, nFix).reduce((a, b) => a + b, 0);
       const x = nLarg + larg.slice(0, e.col).reduce((a, b) => a + b, 0);
       if (x - fixo < el.scrollLeft) el.scrollLeft = x - fixo;
@@ -432,6 +436,17 @@ export function criarGrade(el: HTMLElement, deps: Deps) {
       if (!pronta(e)) return null;
       const c: Coluna | undefined = e.info.colunas[visiveis(e)[e.col]];
       return c?.caminho ?? null;
+    },
+    /** Registro da linha selecionada, e se há outra abaixo; `null` no cabeçalho ou fora do cache. */
+    registro(): { registro: number; tem: boolean } | null {
+      const e = estado();
+      if (!pronta(e) || e.lin < 0 || !cache || e.lin < cache.inicio) return null;
+      const l = cache.linhas[e.lin - cache.inicio];
+      return l ? { registro: l.registro, tem: e.lin + 1 < linhasNaGrade(e.info) } : null;
+    },
+    descer(): void {
+      const e = estado();
+      if (pronta(e)) selecionar(e, e.lin + 1, e.col);
     },
     ordenacao(p: Ordenacao): void {
       const e = docs.get(p.id);

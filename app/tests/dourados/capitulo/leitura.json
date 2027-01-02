@@ -1,0 +1,154 @@
+{
+  "valor": "leitura",
+  "registros": 385,
+  "campos": [
+    {
+      "caminho": ".momento",
+      "indice": 92,
+      "exclusivo": false,
+      "regular": true,
+      "tipo": "texto",
+      "inteiro": false,
+      "extremos": null,
+      "valores": []
+    },
+    {
+      "caminho": ".sensor",
+      "indice": 96,
+      "exclusivo": true,
+      "regular": true,
+      "tipo": "texto",
+      "inteiro": false,
+      "extremos": null,
+      "valores": [
+        [
+          "\"estufa-sul\"",
+          90
+        ],
+        [
+          "\"telhado\"",
+          80
+        ],
+        [
+          "\"câmara-fria\"",
+          75
+        ],
+        [
+          "\"porão\"",
+          75
+        ],
+        [
+          "\"estufa-norte\"",
+          65
+        ]
+      ]
+    },
+    {
+      "caminho": ".medidas.temperatura",
+      "indice": 98,
+      "exclusivo": true,
+      "regular": true,
+      "tipo": "texto",
+      "inteiro": false,
+      "extremos": [
+        "18.0",
+        "29.9"
+      ],
+      "valores": []
+    },
+    {
+      "caminho": ".medidas.umidade",
+      "indice": 99,
+      "exclusivo": true,
+      "regular": true,
+      "tipo": "numero",
+      "inteiro": true,
+      "extremos": [
+        "40",
+        "89"
+      ],
+      "valores": []
+    },
+    {
+      "caminho": ".medidas.bateria",
+      "indice": 100,
+      "exclusivo": true,
+      "regular": false,
+      "tipo": "numero",
+      "inteiro": false,
+      "extremos": [
+        "0.01",
+        "1.0"
+      ],
+      "valores": []
+    },
+    {
+      "caminho": ".ok",
+      "indice": 101,
+      "exclusivo": true,
+      "regular": true,
+      "tipo": "booleano",
+      "inteiro": false,
+      "extremos": null,
+      "valores": [
+        [
+          "true",
+          355
+        ],
+        [
+          "false",
+          30
+        ]
+      ]
+    }
+  ],
+  "campos_mais": 0,
+  "segredos": {
+    "itens": [],
+    "mais": 0
+  },
+  "tipos_mistos": {
+    "itens": [],
+    "mais": 0
+  },
+  "numeros_como_texto": {
+    "itens": [
+      {
+        "caminho": ".medidas.temperatura",
+        "indice": 98,
+        "n": 385
+      }
+    ],
+    "mais": 0
+  },
+  "datas_fora_iso": {
+    "itens": [],
+    "mais": 0
+  },
+  "quase_sempre": {
+    "itens": [],
+    "mais": 0
+  },
+  "nulos": {
+    "itens": [
+      {
+        "caminho": ".medidas.bateria",
+        "indice": 100,
+        "n": 37,
+        "de": 385,
+        "linha": 22
+      }
+    ],
+    "mais": 0
+  },
+  "codigo": {
+    "zod": "import { z } from \"zod\";\n\nexport const Leitura = z.object({\n  tipo: z.literal(\"leitura\"),\n  momento: z.string(),\n  sensor: z.string(),\n  medidas: z.object({\n    temperatura: z.string().regex(/^-?(0|[1-9][0-9]*)(\\.[0-9]+)?([eE][+-]?[0-9]+)?$/),\n    umidade: z.int(),\n    bateria: z.number().nullable(),\n  }),\n  ok: z.boolean(),\n});\n\nexport type Leitura = z.infer<typeof Leitura>;\n",
+    "schema": "{\n  \"$schema\": \"https://json-schema.org/draft/2020-12/schema\",\n  \"title\": \"Leitura\",\n  \"type\": \"object\",\n  \"properties\": {\n    \"tipo\": {\n      \"const\": \"leitura\"\n    },\n    \"momento\": {\n      \"type\": \"string\"\n    },\n    \"sensor\": {\n      \"type\": \"string\"\n    },\n    \"medidas\": {\n      \"type\": \"object\",\n      \"properties\": {\n        \"temperatura\": {\n          \"type\": \"string\",\n          \"pattern\": \"^-?(0|[1-9][0-9]*)(\\\\.[0-9]+)?([eE][+-]?[0-9]+)?$\"\n        },\n        \"umidade\": {\n          \"type\": \"integer\"\n        },\n        \"bateria\": {\n          \"type\": [\"number\", \"null\"]\n        }\n      },\n      \"required\": [\"temperatura\", \"umidade\", \"bateria\"]\n    },\n    \"ok\": {\n      \"type\": \"boolean\"\n    }\n  },\n  \"required\": [\"tipo\", \"momento\", \"sensor\", \"medidas\", \"ok\"]\n}\n",
+    "ts": "export type Leitura = {\n  tipo: \"leitura\";\n  momento: string;\n  sensor: string;\n  medidas: {\n    temperatura: string;\n    umidade: number;\n    bateria: number | null;\n  };\n  ok: boolean;\n};\n"
+  },
+  "conferencia": {
+    "passam": 385,
+    "falham": 0,
+    "recusados": 0
+  }
+}

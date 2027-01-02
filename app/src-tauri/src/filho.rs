@@ -300,6 +300,32 @@ fn salvar_como(
     }
 }
 
+/// Resultados com a linha de origem guardada; acima disso a tela fica sem ela (40 MB de `u32`).
+const MAX_ORIGEM: u64 = 10_000_000;
+
+/// Ao lado do resultado: a linha de onde veio cada um, em `u32` little-endian.
+fn caminho_origem(destino: &Path) -> PathBuf {
+    destino.with_extension("origem")
+}
+
+/// Cria o arquivo da origem com o mesmo cuidado do resultado (`O_EXCL`, 0600).
+fn criar_origem(destino: &Path) -> io::Result<std::fs::File> {
+    let mut abrir = std::fs::OpenOptions::new();
+    abrir.write(true).create_new(true);
+    #[cfg(unix)]
+    std::os::unix::fs::OpenOptionsExt::mode(&mut abrir, 0o600);
+    abrir.open(caminho_origem(destino))
+}
+
+/// Lê e apaga a origem que o filho deixou ao lado de `destino`.
+pub(crate) fn ler_origem(destino: &Path) -> Option<std::sync::Arc<[u32]>> {
+    let caminho = caminho_origem(destino);
+    let bytes = std::fs::read(&caminho);
+    let _ = std::fs::remove_file(&caminho);
+    let (linhas, _) = bytes.as_deref().ok()?.as_chunks::<4>();
+    Some(linhas.iter().map(|b| u32::from_le_bytes(*b)).collect())
+}
+
 fn consultar(
     caminho: &str,
     filtro: &str,
@@ -333,6 +359,11 @@ fn consultar(
     let mut falha: Option<io::Error> = None;
     let mut ultimo = Instant::now();
     let mut out = BufWriter::new(saida);
+    // Sem a origem a consulta vale igual: falha nela só tira os traços da coluna.
+    let mut origem = (!documento)
+        .then(|| criar_origem(destino).ok())
+        .flatten()
+        .map(BufWriter::new);
     let ao_lote = |lote: LoteConsulta| {
         for r in &lote.resultados {
             if let Err(e) = writeln!(out, "{}", r.json) {
@@ -341,6 +372,11 @@ fn consultar(
                 return;
             }
             gravado += 1;
+            if let Some(o) = &mut origem
+                && (gravado > MAX_ORIGEM || o.write_all(&(r.linha as u32).to_le_bytes()).is_err())
+            {
+                origem = None;
+            }
         }
         if ultimo.elapsed() >= INTERVALO {
             ultimo = Instant::now();
@@ -363,6 +399,7 @@ fn consultar(
     if let Err(e) = out.flush() {
         falha.get_or_insert(e);
     }
+    drop(origem); // grava o que falta; incompleta, o pai descarta pela contagem
     if let Some(e) = falha {
         return falhou(format!("{}: {e}", destino.display()));
     }

@@ -226,6 +226,18 @@ O mesmo `select` no `jq` 1.7 (uma thread) levou 1,67 s. Em `.gz` (31 MB), descom
 
 **Licenças** (registro, sem decisão): `jaq-core`, `jaq-std` e `jaq-json` são MIT. Dependências que vêm com eles: MIT (`hifijson`, `libm`, `typed-arena`, `urlencoding`, `bytes`); MIT OR Apache-2.0 (`base64`, `bstr`, `dyn-clone`, `hashbrown`, `indexmap`, `equivalent`, `log`, `num-bigint`, `num-integer`, `num-traits`, `once_cell`, `regex-automata`, `regex-bites`, `regex-syntax`); Unlicense OR MIT (`aho-corasick`, `jiff`, `jiff-core`, `memchr`); Zlib (`foldhash`); Apache-2.0 OR BSL-1.0 (`ryu`); **Apache-2.0 OR GPL-2.0-only** (`self_cell`, usado pelo `jaq-json`; a opção Apache-2.0 evita a GPL, mas fica o registro para quem decidir a licença do Jasão).
 
+## Coluna de solo (01/01/2027)
+
+Substitui a forma do micronavegador (seção seguinte); a varredura, as duas passadas, o discriminador e as marcas continuam como lá.
+
+**O que é:** coluna fixa de 252 px à esquerda da janela, em todas as vistas. Cada trecho mostra a proporção dos formatos em camadas com cor e textura, para não depender só de cor. Linha inválida é um corte ondulado com o número ao lado; linha vazia, um corte fino; a moldura é o trecho visível; os traços à esquerda são os achados da busca. A legenda saiu da barra: os nomes e as contagens do trecho aparecem na dica, e os do arquivo inteiro, no painel.
+
+**Muitas quebradas:** acima de 24 marcas, um corte fino e um rótulo a cada 32 px, com "+N" quando cabe, para as camadas continuarem visíveis.
+
+**JSON único:** a coluna mostra as partes do topo por tamanho em bytes (`regua::partes`); clicar abre a parte na Árvore. Cada parte leva linha física e byte dentro dela, porque JSON em várias linhas é mostrado linha a linha. Parte pequena demais se junta às vizinhas.
+
+**Janela estreita:** até 1.040 px some o painel e o nome do arquivo no cabeçalho (ele está na aba); até 860 px a coluna fica com 92 px, sem rótulos; até 680 px o cabeçalho ocupa duas linhas.
+
 ## Micronavegador (Fase 1, 22/11/2026)
 
 **O que é:** régua de 44 px à direita da Árvore e do Texto com o arquivo inteiro: uma faixa por balde de registros, colorida pela variante do discriminador, inválidas em vermelho com balões numerados e o retângulo da janela visível. O cabeçalho mostra "linhas X–Y de N" (só linhas inteiras na tela). Árvore e Texto ganham um ponto de cor por registro.
@@ -821,3 +833,85 @@ O mapa mascarado é uma cópia privada do `mmap` (`map_copy`, copy-on-write): s�
 **Testado (servidor local, sem rede externa):** núcleo (`core/tests/url.rs`): 200 com JSON e com JSONL (User-Agent, sem cookie, 0600), gzip com `--compressed`, 404 com o segredo do `-H Authorization` ecoado na frase, no corpo e na consulta, e ausente do erro e do `Debug`, tempo esgotado, acima do teto com e sem `Content-Length`, `http` só com permissão, flag de cURL não suportada, `https`→`http` recusado (o servidor `http` não recebe nada), certificado autoassinado recusado com as raízes do sistema e aceito com a raiz do teste (gerada na hora pelo rcgen), e cancelamento; em todos os erros o cache fica sem parcial. Redirecionamentos: mesmo servidor mantém os cabeçalhos; para `localhost` (o primeiro é `127.0.0.1`) nenhum dos sensíveis chega e o comum sim; 307/308 com corpo e 307 de POST sem corpo para outro host recusados sem o outro receber nada; `ftp:` e `file:` no `Location` recusados pela mensagem própria; `Location` relativo (caminho relativo e absoluto, com consulta); 5 saltos passam e o 6º falha. **Mutação:** aceitar `ftp`/`file` no `match` de esquemas derruba o teste deles; voltar a recusa só para "com corpo" derruba o do POST sem corpo. POST com `-d` e `-u`: corpo, `Content-Type` e Basic chegam, e nem o erro nem o `Debug` trazem senha, corpo ou base64. `usuario:senha@` vai como Basic e some do erro. Teto somando vários pedaços (chunked, sem `Content-Length`). Unidade (`url::testes`): cURL do navegador, recusas, `-u` vira Basic e some do `Debug`, `?`/`#` na senha, precedência de `-H`/`-u`/URL, `$'\xc3\xa9'` = `é`; o baixado é um temporário `download.*` e o `Drop` o apaga. CLI (`cli/tests/url.rs`): `--http` exigido e o aviso, segredo fora do erro, `-L` recusado; cada subcomando que aceita arquivo (linhas, janela, buscar, consultar, transformar, erros, inferir, exportar, validar com `--schema` e `--como`, diff, laudo), em 200 e 404, por URL com credencial e consulta e por cURL com cabeçalho, sem segredo em stdout nem stderr; o laudo traz a origem limpa; `curl<tab>` e `curl \` com quebra de linha também são reconhecidos; o download some ao terminar e no SIGTERM no meio (sai com 130). **Mutação:** sem `apagar_no_sinal` no `baixar` do CLI cai o do SIGTERM; sem o guarda `Baixados` no `main` cai o de terminar. App (`baixar_url_pelo_ipc`): `jasao:http` antes da confirmação, baixa e abre o concedido, nome da aba sem consulta, segredo fora do erro.
 
 **Não conferido:** a interface (campo, confirmação, progresso) não foi aberta no app nesta fatia; a lógica de comando e erros está coberta pelo IPC.
+
+## Relatório de abertura: regras e frases (01/01/2027)
+
+**O que é:** a base da nova tela de abertura. `nucleo::relatorio::gerar` devolve achados contados; `app/src/relatorio.ts` escolhe as frases e `relatorioTextos.ts` as escreve em pt e en. Regras fixas, sem IA: o mesmo arquivo dá sempre o mesmo texto. A tela que o mostra está em "Tela de abertura" (abaixo); o laudo continua como está.
+
+**De onde sai:** do `Inferencia` pronto mais uma segunda varredura, paralela e cancelável, que acompanha até 64 campos. Passando disso, o campo do formato entra primeiro, depois texto, booleano e status, depois número (um erro num registro com 200 números sumia antes disso).
+
+**O que vira frase:**
+- Linha quebrada, com linha, coluna e motivo (até 50 listadas; a contagem é de todas).
+- Valor de problema (`erro`, `failed`, `ok: false`, status 5xx em campo de status), até 5, com os valores que sempre o acompanham (a partir de 5 registros).
+- Trecho onde um formato ou problema se concentra: varredura de Kulldorff em 128 baldes, LLR ≥ 15. "Nenhum entre X e Y" só quando a chance de o vão ser acaso é menor que 1 em 1.000.
+- Segredo (só o caminho, nunca o valor), tipo misto, campo que quase sempre vem, nulo, número como texto e data fora do ISO.
+
+**Leitura parcial não vira relatório:** inferência cancelada ou JSONL lido pela metade dá `None`. Lista num JSON único que quebra no meio é exceção: a quebra é o achado, e o texto diz que leu só até ali.
+
+**Texto do arquivo** sai marcado como `dado`; quem desenhar a tela escapa e usa a mono.
+
+**Medido** (M-series, release, JSONL sintético de 1 GB e 6,3 milhões de linhas, 3 rodadas): inferência 1,3 a 1,6 s, relatório 0,7 a 0,8 s a mais. Vitrine: 2,6 ms.
+
+**Limites conhecidos:** UTF-8 inválido dentro de um texto é aceito pela inferência e não conta como quebrada aqui, embora `erros` o acuse. Arquivo ordenado por formato (um bloco de cada) não gera frase de trecho. Problema em valor fora da lista conhecida (ex.: `situacao: "ruim"`) passa batido.
+
+**Testado:** `core/tests/relatorio.rs` reconta com `serde_json`, por fora do núcleo, o que o relatório afirma, na vitrine e em arquivos gerados por proptest; 200 arquivos de ruído não geram trecho. `app/tests/relatorio.test.ts` confere as frases dos dourados nos dois idiomas.
+
+## Navegação em três áreas (01/01/2027)
+
+**O que é:** as seis vistas passam a morar em três áreas, no alto da janela: Relatório (Estrutura, Exportar), Registros (Tabela, Árvore, Texto) e Comparar (Diff). Nenhuma vista saiu. A divisão fica em `app/src/areas.ts`; uma segunda barra mostra as vistas da área e some em Comparar, que só tem uma.
+
+**Regras:**
+- Cada área volta à última vista usada nela, por aba de arquivo. Na primeira vez, Registros abre a vista sugerida e Relatório abre Resumo.
+- O arquivo abre no Resumo, salvo preferência já gravada (ver "Tela de abertura").
+- ⌥⌘1 a ⌥⌘6 seguem nas mesmas vistas. As áreas não têm atalho próprio; setas, Home e End andam nas duas barras.
+- As abas de arquivo ficam acima das áreas, porque a área pertence ao arquivo aberto. Com um arquivo só, a faixa de abas some.
+- Sem arquivo não há áreas nem busca.
+- Em inglês, o inspetor virou "Findings", para não repetir o nome da área "Report".
+
+**Conferido no navegador, com o núcleo Rust de verdade:** as seis vistas, o retorno à última vista, setas, atalhos, claro e escuro, pt e en, larguras de 480, 800 e 1280. **Não conferido:** a janela nativa do Mac (arrastar pela faixa de abas, botões da janela, menus).
+
+## Tela de abertura: relatório e prova (01/01/2027)
+
+**O que é:** a vista Resumo, primeira da área Relatório, e a sétima do app. À esquerda, o texto; à direita, a prova da frase escolhida; na coluna, onde ela está no arquivo. O arquivo abre aqui. Quem já tinha escolhido outra vista preferida continua nela. Atalho ⌥⌘0.
+
+**Regras:**
+- Só o começo da frase é clicável. Clicar abre a prova sem sair do texto.
+- A prova sai do núcleo (`nucleo::prova`, comando `prova`), pela mesma pergunta que gerou a contagem. Mostra até 50 itens; o total é sempre o do arquivo inteiro.
+- O botão diz aonde leva: "Ver os 54 nos registros" aplica o filtro; quando não há filtro equivalente, "Abrir linha 52 nos registros" abre a primeira.
+- Num JSON único não há registro para marcar: a coluna acende a parte onde o campo está.
+- Segredo: a prova mostra onde está, nunca o valor.
+- Com filtro jq aberto, a manchete fala do "resultado do filtro", não do arquivo: as contagens são só dele.
+- O inspetor some no Resumo, porque a prova ocupa o lugar dele. Até 960 px de largura, a prova vai para baixo do texto.
+
+**Fontes:** só as do sistema (New York no Mac, Charter ou Georgia nos outros). O desenho aprovado previa Archivo e Source Serif 4; embutir essas fontes é decisão em aberto.
+
+**Conferido no navegador, com o núcleo Rust de verdade:** todas as provas da vitrine, filtro com a mesma contagem da frase, arquivo misto, 300 mil linhas com 499 quebradas, JSON único, JSON quebrado e vazio, resultado de filtro jq, Seguir ligado (sem linha nova chegando), teclado, pt e en, claro e escuro, larguras de 480, 800 e 1440. **Não conferido:** a janela nativa do Mac.
+
+## Busca e jq num campo só (02/01/2027)
+
+**O que é:** a barra tem um campo para procurar texto e para rodar filtro jq. O botão à esquerda mostra o modo e troca; ⌘F abre em texto, ⌘J em jq.
+
+**Regras:**
+- Texto que só pode ser filtro (`.tipo`, `select(…)`) muda o campo para jq sozinho. A volta só acontece com o campo vazio, para não pular enquanto se digita. Cada aba tem o seu modo.
+- O resultado abre com cabeçalho próprio: contagem, onde aparece no arquivo, filtro, erros e "Voltar ao arquivo". A coluna marca de que linhas ele veio.
+- O número de linha é sempre o do arquivo original, não a posição no resultado.
+- O painel mostra o registro escolhido. Registro cortado por tamanho não oferece Copiar: pedaço não se cola como registro.
+- Resultado vazio ou de valores soltos (`.codigo`) abre na Árvore quando a vista em uso era a Tabela, que não teria o que mostrar.
+
+## Comparar como relatório (02/01/2027)
+
+**O que é:** a comparação de estrutura virou texto com prova. A manchete diz se a versão nova quebra quem lê o arquivo; as mudanças saem em Quebra, Compatível e Consertado. Valores e Linha do tempo seguem como opções da mesma área.
+
+**Regras:**
+- A prova mostra o mesmo registro nas duas versões (`nucleo::versoes`, comando `prova_mudanca`). O par é pela posição: com quantidades diferentes de registros não há par confiável, e a tela mostra só os registros de um lado.
+- O trecho do schema aparece antes e depois, só no campo que mudou. "Copiar schema novo" copia o schema inteiro.
+- "Linhas consertadas" só quando os dois lados são JSONL.
+- O inspetor some em Relatório e em Comparar: a prova ocupa o lugar dele.
+
+## Revisão visual e de acessibilidade (02/01/2027)
+
+Auditoria automática em 12 telas, claro e escuro: contraste de 4,5:1 (3:1 em texto grande), nome em todo controle, `id` sem repetição e nenhuma rolagem lateral. Corrigidos: travessão de célula vazia (2,35:1), texto selecionado no tema claro (3,4:1), botões de ícone abaixo de 24px e o painel do registro, que cobria a lista em janela estreita. Com Tab, todo controle do Relatório mostra o foco. O sistema visual está em `DESIGN.md`.
+
+**Medido em 1 GB** (vitrine repetida, núcleo em release, por `core/examples/relatorio.rs`): inferência de 1,4 a 1,8 s, relatório 0,8 s, capítulo de 1,0 a 1,8 s.
+
+**Não conferido:** a janela nativa do Mac, o VoiceOver e a Linha do tempo com uma pasta de verdade na tela nova.

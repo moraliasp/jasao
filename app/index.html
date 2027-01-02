@@ -12,49 +12,51 @@
       :root {
         --sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif;
         --mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
-        --win: #ffffff; --chrome: #f6f6f6; --side: #f5f5f7; --line: rgba(0,0,0,.09); --line-strong: rgba(0,0,0,.14);
-        --fg: #1d1d1f; --fg2: #6e6e73; --fg3: #76767b; --hover: rgba(0,0,0,.05);
+        --serif: ui-serif, "New York", Charter, Georgia, "Noto Serif", serif;
+        --forte: #16283f; --forte-btn: #16283f; --forte-btn-fg: #ffffff;
+        --win: #ffffff; --chrome: #ffffff; --side: #ffffff; --line: #d9e0e7; --line-strong: #c3ccd6;
+        --fg: #16283f; --fg2: #566476; --fg3: #647182; --hover: rgba(0,0,0,.05);
         --accent: #007aff; --accent-fg: #0059bd; --sel: rgba(0,122,255,.12); --seg: rgba(0,0,0,.06); --seg-on: #ffffff; --field: rgba(0,0,0,.05);
         --change: #9a6700; --ok: #1a7f37; --del: #cf222e;
-        /* Régua do micronavegador: neutro, as 4 variantes mais frequentes e "outros". */
-        --rg-neutro: #eaeef2; --rg-1: #1b7c83; --rg-2: #8250df; --rg-3: #bc4c00; --rg-4: #bf3989; --rg-outros: #8c959f;
+        /* Coluna de solo: painel, linha quebrada, neutro, as 4 variantes mais frequentes e "outros". */
+        --painel: #eef2f5; --quebra: #b3261e; --rg-neutro: #b9c3ce; --rg-1: #d9a021; --rg-2: #2f7f86; --rg-3: #c2553a; --rg-4: #7b5aa6; --rg-outros: #7d8998;
+        --solo: 252px;
         --bar-bg: var(--chrome); --bar-fg: var(--fg); --bar-muted: var(--fg2); --border: var(--line-strong); --page-bg: var(--win);
         color-scheme: light;
         font-family: var(--sans);
       }
       :root[data-theme="dark"] {
-        --win: #1e1e1e; --chrome: #2a2a2a; --side: #252525; --line: rgba(255,255,255,.08); --line-strong: rgba(255,255,255,.13);
-        --fg: #f5f5f7; --fg2: #a1a1a6; --fg3: #8e8e93; --hover: rgba(255,255,255,.06);
+        --forte: #26456b; --forte-btn: #d9a021; --forte-btn-fg: #15191f;
+        --win: #15191f; --chrome: #15191f; --side: #15191f; --line: #2e3641; --line-strong: #465261;
+        --fg: #eef1f5; --fg2: #9aa6b5; --fg3: #8995a5; --hover: rgba(255,255,255,.06);
         --accent: #0a84ff; --accent-fg: #85c2ff; --sel: rgba(10,132,255,.22); --seg: rgba(255,255,255,.08); --seg-on: #5a5a5c; --field: rgba(255,255,255,.07);
         --change: #d29922; --ok: #3fb950; --del: #f85149;
-        --rg-neutro: #21262d; --rg-1: #39c5cf; --rg-2: #a371f7; --rg-3: #f0883e; --rg-4: #db61a2; --rg-outros: #6e7681;
+        --painel: #1c222a; --quebra: #ff9a8a; --rg-neutro: #465261; --rg-1: #d9a021; --rg-2: #3f979e; --rg-3: #cf634a; --rg-4: #8d6cba; --rg-outros: #6f7b8a;
         color-scheme: dark;
       }
       :root[data-os="win"] { --sans: "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif; --mono: "Cascadia Mono", Consolas, ui-monospace, monospace; }
-      :root[data-os="win"]:not([data-theme="dark"]) { --chrome: #f3f3f3; --side: #f9f9f9; --accent: #0067c0; --accent-fg: #005fb3; --sel: rgba(0,103,192,.10); }
+      :root[data-os="win"]:not([data-theme="dark"]) { --accent: #0067c0; --accent-fg: #005fb3; --sel: rgba(0,103,192,.10); }
       :root[data-os="linux"] { --sans: Cantarell, "Noto Sans", Ubuntu, system-ui, sans-serif; --mono: "DejaVu Sans Mono", "Noto Sans Mono", ui-monospace, monospace; }
-      :root[data-os="linux"][data-theme="dark"] { --chrome: #303030; --side: #2a2a2a; --accent: #78aeed; --accent-fg: #aacef6; --sel: rgba(53,132,228,.30); --seg-on: rgba(255,255,255,.18); }
+      :root[data-os="linux"][data-theme="dark"] { --accent: #78aeed; --accent-fg: #aacef6; --sel: rgba(53,132,228,.30); --seg-on: rgba(255,255,255,.18); }
       * { box-sizing: border-box; }
       html, body { height: 100%; margin: 0; }
-      body { display: flex; flex-direction: column; background: var(--page-bg); color: var(--bar-fg); font-size: 13px; line-height: 1.45; -webkit-font-smoothing: antialiased; scrollbar-color: var(--border) transparent; }
+      body { display: flex; flex-direction: column; padding-left: var(--solo); background: var(--page-bg); color: var(--bar-fg); font-size: 13px; line-height: 1.45; -webkit-font-smoothing: antialiased; scrollbar-color: var(--border) transparent; }
       ::selection { background: color-mix(in srgb, var(--accent) 28%, transparent); }
       :focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; border-radius: 4px; }
       button, input { font: inherit; color: inherit; }
       svg.i { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex: none; }
 
       /* Barra unificada: título e meta, vistas, busca, jq e inspetor. No Mac a janela não tem título (Overlay):
-         os semáforos ficam sobre os 84px da esquerda e a barra arrasta a janela (data-tauri-drag-region). */
-      .top { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 12px; flex: none; height: 52px; padding: 0 12px 0 16px; background: var(--chrome); border-bottom: 1px solid var(--line); -webkit-user-select: none; user-select: none; }
-      :root[data-os="mac"] .top { padding-left: 84px; }
+         os semáforos ficam sobre a coluna de solo; o topo dela e a barra arrastam a janela (data-tauri-drag-region). */
+      .top { display: grid; grid-template-columns: auto minmax(0, 1fr) minmax(0, 480px); align-items: center; gap: 16px; flex: none; height: 52px; padding: 0 12px 0 16px; background: var(--chrome); border-bottom: 1px solid var(--line); -webkit-user-select: none; user-select: none; }
       .top .side { display: flex; align-items: center; gap: 6px; min-width: 0; }
-      .top .side.end { justify-content: flex-end; }
+      .top .side.end { grid-column: -2; justify-content: flex-end; }
       .ttl { display: flex; flex-direction: column; min-width: 0; line-height: 1.2; }
       .ttl b { overflow: hidden; font-size: 13px; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
       .ttl span { overflow: hidden; font-size: 11px; color: var(--fg2); text-overflow: ellipsis; white-space: nowrap; font-variant-numeric: tabular-nums; }
       /* Windows e Linux: moldura nativa com o título; a barra fica em 44px só com as vistas, e a meta desce para a status bar. */
-      :root:not([data-os="mac"]) .top { grid-template-columns: 0 1fr auto; height: 44px; padding-left: 8px; }
+      :root:not([data-os="mac"]) .top { height: 44px; padding-left: 8px; }
       :root:not([data-os="mac"]) .ttl { display: none; }
-      :root:not([data-os="mac"]) .seg { justify-self: start; }
       :root[data-os="mac"] #mais, :root[data-os="mac"] .so-fora-mac { display: none; }
       .seg { display: flex; gap: 1px; padding: 2px; border-radius: 7px; background: var(--seg); }
       .seg button { padding: 5px 11px; border: 0; border-radius: 5px; background: none; color: var(--fg); font: 12px/1 var(--sans); white-space: nowrap; }
@@ -66,6 +68,14 @@
       :root[data-os="linux"] .seg { padding: 3px; border-radius: 9px; }
       :root[data-os="linux"] .seg button { padding: 5px 12px; border-radius: 6px; }
       :root[data-os="linux"] .seg button[aria-selected="true"] { box-shadow: none; font-weight: 700; }
+      /* Vistas da área: texto com traço na atual, mais discreto que as áreas; some onde só há uma. */
+      .vistas { flex: none; height: 36px; padding: 0 6px; border-bottom: 1px solid var(--line); background: var(--win); -webkit-user-select: none; user-select: none; }
+      .vistas > div { display: flex; height: 100%; }
+      .vistas button { position: relative; padding: 0 10px; border: 0; background: none; color: var(--fg2); font: 12px/1 var(--sans); white-space: nowrap; }
+      .vistas button:hover { color: var(--fg); }
+      .vistas button[aria-selected="true"] { color: var(--fg); font-weight: 600; }
+      .vistas button[aria-selected="true"]::after { content: ""; position: absolute; inset: auto 10px -1px; height: 2px; background: var(--fg); }
+      .vistas button:focus-visible { outline-offset: -3px; }
       .top .ib { width: 30px; }
       .top .ib[aria-pressed="true"] { background: var(--sel); color: var(--accent-fg); }
       .ib { display: grid; place-items: center; width: 28px; height: 28px; border: 0; border-radius: 6px; background: none; color: var(--bar-muted); cursor: pointer; }
@@ -78,19 +88,25 @@
       .btn.pri:hover { background: color-mix(in srgb, var(--accent) 88%, #000); }
       :root[data-os="win"] .ib, :root[data-os="win"] .btn { border-radius: 4px; }
       /* Busca: contagem e ↑↓ dentro do campo; Aa e .* aparecem com o foco (ou ligados). */
-      .search { display: flex; align-items: center; gap: 4px; width: 230px; height: 28px; padding: 0 3px 0 8px; border-radius: 7px; background: var(--field); color: var(--fg3); }
+      .search { display: flex; align-items: center; gap: 4px; flex: 1 1 420px; min-width: 120px; height: 28px; padding: 0 3px 0 8px; border-radius: 7px; background: var(--field); color: var(--fg3); }
       .search:focus-within { box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 35%, transparent), inset 0 0 0 1px var(--accent); }
-      :root[data-os="win"] .search { width: 250px; border-radius: 4px; background: var(--win); box-shadow: inset 0 0 0 1px var(--line-strong); }
+      :root[data-os="win"] .search { border-radius: 4px; background: var(--win); box-shadow: inset 0 0 0 1px var(--line-strong); }
       :root[data-os="linux"] .search { border-radius: 6px; }
       .search input { flex: 1; min-width: 0; height: 26px; padding: 0; border: 0; background: none; color: var(--fg); font-size: 13px; }
       .search input::placeholder { color: var(--fg3); }
       .search input:focus-visible { outline: 0; }
       .search input::-webkit-search-cancel-button { display: none; }
-      .search .info { overflow: hidden; max-width: 11ch; font-size: 11px; color: var(--fg2); text-overflow: ellipsis; white-space: nowrap; font-variant-numeric: tabular-nums; }
+      .search .info { overflow: hidden; flex: none; max-width: 18ch; font-size: 11px; color: var(--fg2); text-overflow: ellipsis; white-space: nowrap; font-variant-numeric: tabular-nums; }
       .search .info:empty, .search .ib:disabled { display: none; }
-      .search .ib { width: 20px; height: 22px; border-radius: 4px; }
-      .search .alt { display: none; width: 22px; font: 11px/1 var(--mono); }
+      .search .ib { width: 24px; height: 24px; border-radius: 4px; }
+      .search .alt { display: none; width: auto; min-width: 22px; padding: 0 4px; font: 11px/1 var(--mono); }
       .search:focus-within .alt, .search .alt[aria-pressed="true"] { display: grid; }
+      .search[data-modo="jq"] :is([data-caixa], [data-regex], [data-anterior], [data-proximo], [data-info="texto"]), .search:not([data-modo="jq"]) :is(.so-jq, [data-info="jq"]) { display: none; }
+      .search[data-modo="jq"] input { font: 12.5px var(--mono); }
+      .search .modo { flex: none; height: 20px; padding: 0 7px; border: 0; border-radius: 4px; background: var(--seg); color: var(--fg2); font-size: 11.5px; cursor: pointer; }
+      .search .modo:hover { color: var(--fg); }
+      .search[data-modo="jq"] .modo { background: var(--sel); color: var(--accent-fg); font-family: var(--mono); }
+      .search:has(input[aria-invalid="true"]) { box-shadow: 0 0 0 1px var(--del); }
       .alt[aria-pressed="true"] { background: var(--sel); color: var(--accent-fg); }
 
       main { flex: 1; display: flex; flex-direction: column; min-height: 0; }
@@ -99,20 +115,15 @@
       .pane .tree { border: 0; border-radius: 0; }
       .crumbs { display: flex; align-items: center; min-width: 0; margin: 0; padding: 0; list-style: none; overflow: hidden; font: 11px/1.5 var(--mono); color: var(--fg); white-space: nowrap; }
       .crumbs li + li::before { content: "›"; margin: 0 5px; color: var(--fg3); }
-      /* Barra do filtro jq: só com ⌘J, o botão do funil ou um filtro ativo. */
-      .scope { flex: none; display: flex; align-items: center; gap: 10px; height: 34px; padding: 0 16px; border-bottom: 1px solid var(--line); background: var(--win); font-size: 12px; color: var(--fg2); }
-      .scope .chip { display: flex; flex: 0 1 520px; align-items: center; gap: 2px; min-width: 160px; height: 22px; padding: 0 2px 0 8px; border-radius: 6px; background: var(--sel); color: var(--fg); }
-      .scope .chip:focus-within { box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 45%, transparent); }
-      .scope .chip:has(input[aria-invalid="true"]) { box-shadow: inset 0 0 0 1px var(--del); }
-      .scope .chip > svg.i { width: 12px; height: 12px; color: var(--fg2); }
-      .scope input { flex: 1; min-width: 0; height: 22px; padding: 0 0 0 4px; border: 0; background: none; color: var(--fg); font: 12px var(--mono); }
-      .scope input:focus-visible { outline: 0; }
-      .scope .ib { width: 20px; height: 20px; border-radius: 4px; }
-      .scope .ib svg.i { width: 12px; height: 12px; }
-      .scope .alt { width: auto; padding: 0 4px; font: 11px/1 var(--mono); }
-      .scope .info { white-space: nowrap; font-variant-numeric: tabular-nums; }
-      .scope .btn { height: 22px; }
-      .scope .lk { margin-left: auto; }
+      /* Cabeçalho do resultado de um filtro: o que os resultados são e de onde vieram. */
+      .cabres { flex: none; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 14px 20px; border-bottom: 1px solid var(--line); }
+      .cabres[hidden] { display: none; }
+      .cabres-txt { flex: 1 1 320px; min-width: 0; margin-right: 12px; }
+      .cabres h2 { margin: 0 0 3px; font: 700 18px/1.3 var(--sans); letter-spacing: -.01em; text-wrap: balance; overflow-wrap: anywhere; }
+      .cabres h2 code { font: 600 .92em/1 var(--mono); }
+      .cabres p { margin: 0; color: var(--fg2); font-size: 13px; line-height: 1.5; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+      .cabres .lk { max-width: 100%; overflow: hidden; font: 12px/1.5 var(--mono); text-overflow: ellipsis; vertical-align: bottom; white-space: nowrap; }
+      .cabres h2[hidden], .cabres .lk[hidden], .cabres p:empty { display: none; }
       .info.err { color: var(--del); }
       .rot180 { transform: rotate(180deg); }
       .ac { background: color-mix(in srgb, var(--change) 28%, transparent); color: inherit; border-radius: 2px; }
@@ -126,12 +137,15 @@
       .sb { flex: none; display: flex; align-items: center; gap: 14px; height: 26px; padding: 0 12px 0 16px; overflow: hidden; border-top: 1px solid var(--line); background: var(--chrome); font-size: 11px; color: var(--fg2); white-space: nowrap; font-variant-numeric: tabular-nums; }
       .sb .sp { margin-left: auto; }
       .sb .btn { height: 20px; padding: 0 8px; font-size: 11px; }
-      .sb .ib { width: 22px; height: 20px; border-radius: 4px; }
+      .sb .ib { width: 24px; height: 24px; border-radius: 4px; }
       .sb .ib svg.i { width: 13px; height: 13px; }
       .sb form { display: flex; align-items: center; gap: 6px; }
       .sb input { width: 9ch; height: 18px; padding: 0 6px; border: 0; border-radius: 4px; background: var(--field); font-size: 11px; font-variant-numeric: tabular-nums; }
-      .sug { display: inline-flex; align-items: center; gap: 6px; }
-      .sug svg.i { width: 12px; height: 12px; color: var(--accent-fg); }
+      /* Falta de espaço: some a sugestão antes do caminho, que é o que se copia. */
+      .sb > * { flex-shrink: 0; }
+      .sb > :is(.crumbs, .status) { flex-shrink: 1; }
+      .sb > .sug { flex-shrink: 1000; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+      .sug svg.i { width: 12px; height: 12px; margin-right: 6px; vertical-align: -2px; color: var(--accent-fg); }
       .status { min-width: 0; overflow: hidden; text-overflow: ellipsis; } /* rótulo longo de filtro não invade a barra */
 
       /* Árvore virtualizada: só as linhas visíveis existem no DOM. */
@@ -191,7 +205,7 @@
       .tl .s { color: var(--ok); }
       .tl .n, .tl .l { color: var(--change); }
       .tl .p { color: var(--bar-muted); }
-      .tl .hl { background: color-mix(in srgb, var(--accent) 22%, transparent); }
+      .tl .hl { color: var(--bar-fg); background: color-mix(in srgb, var(--accent) 22%, transparent); }
       .estr .eres { position: sticky; top: 0; margin: 0; padding: 6px 16px; background: var(--page-bg); border-bottom: 1px solid var(--border); color: var(--bar-muted); font: 12px/1.5 system-ui, sans-serif; }
       .estr .row { gap: 16px; }
       .estr .ec { flex: none; width: 34%; overflow: hidden; text-overflow: ellipsis; }
@@ -213,7 +227,6 @@
       .eperf .fc span:last-child { flex: none; color: var(--bar-muted); font-variant-numeric: tabular-nums; }
       .eperf .pl { display: flex; flex-wrap: wrap; gap: 4px; max-height: 8em; overflow: auto; }
       .eperf .lk { padding: 0 4px; border: 1px solid var(--border); border-radius: 3px; background: none; color: inherit; font: inherit; cursor: pointer; }
-      .vista:has(.estr:not([hidden]), .exp:not([hidden])) .regua { display: none; }
       /* Tabela: grade virtual; cabeçalho e colunas fixadas grudam, o resto rola. */
       .tabw { flex: 1; display: flex; flex-direction: column; gap: 6px; min-width: 0; min-height: 0; }
       .tbar { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; padding: 6px 16px 0; color: var(--bar-muted); font: 12px/1.5 system-ui, sans-serif; }
@@ -255,13 +268,12 @@
       .grade .v.numero, .grade .v.booleano { color: var(--change); }
       .grade .v.texto { color: var(--ok); }
       .grade .v.nulo { color: var(--bar-muted); font-style: italic; }
-      .grade .aus { color: var(--bar-muted); opacity: .55; }
+      .grade .aus { color: var(--bar-muted); }
       .grade .res { color: var(--accent-fg); text-decoration: underline dotted; cursor: pointer; }
       .grade .td.erro { grid-column: 2 / -1; display: flex; gap: 10px; }
       .grade .td.erro .err { flex: none; color: var(--del); }
       .grade .td.erro .cru { min-width: 0; overflow: hidden; text-overflow: ellipsis; color: var(--bar-muted); }
-      .vista:has(.tabw:not([hidden])) .regua { display: none; }
-            .exp { display: flex; flex-direction: column; padding: 0 16px 12px; font: 13px/1.5 system-ui, sans-serif; }
+      .exp { display: flex; flex-direction: column; padding: 0 16px 12px; font: 13px/1.5 system-ui, sans-serif; }
       .exp .tools { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px 16px; margin: 12px 0 10px; }
       .exp .tools label { display: grid; gap: 4px; font-size: 12px; color: var(--bar-muted); }
       .exp .tools select { height: 28px; padding: 0 10px; border: 1px solid var(--border); border-radius: 6px; background: var(--page-bg); color: var(--bar-fg); font-size: 13px; }
@@ -277,10 +289,17 @@
       .exp .tools fieldset[hidden] { display: none; }
       .exp .tools legend { float: left; width: 100%; padding: 0; font-size: 12px; color: var(--bar-muted); }
       .exp .tools input { height: 28px; width: 8ch; padding: 0 8px; border: 1px solid var(--border); border-radius: 6px; background: var(--page-bg); color: var(--bar-fg); font-size: 13px; }
-      .dif .dres { flex: 1; min-height: 0; overflow: auto; }
+      .dif { padding: 0; }
+      .dif .tools { margin: 0; padding: 12px 24px 12px 48px; border-bottom: 1px solid var(--line); }
+      .dif .tools legend { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+      .dif .tools label { white-space: nowrap; }
+      .dif .tools input { width: 14ch; }
+      .dif .check { margin: 20px 48px 8px; }
+      .dif .dres { flex: 1; min-height: 0; padding: 0 48px 24px; overflow: auto; }
+      .dif .check:empty { display: none; }
+      .dif.relatorio .dres { display: flex; padding: 0; overflow: hidden; }
       .dif .dgrupo h3 { margin: 12px 0 4px; font-size: 13px; }
       .dif .dgrupo h3 span { color: var(--bar-muted); font-weight: normal; }
-      .dif .dgrupo.quebra h3 { color: var(--change); }
       .dif .dgrupo ul { margin: 0; padding-left: 0; list-style: none; font: 12px/1.6 var(--mono); }
       .dif .dgrupo b { font: 600 12px system-ui, sans-serif; }
       .dif .dev, .dif .dtipos, .dif .dmais { color: var(--bar-muted); }
@@ -320,25 +339,168 @@
       /* Micronavegador: régua do arquivo inteiro ao lado das visões. */
       .vista { flex: 1; display: flex; min-height: 0; }
       .vista > .tree { min-width: 0; }
-      .regua { position: relative; flex: none; width: 44px; border-left: 1px solid var(--line); overflow: hidden; background: var(--rg-neutro); cursor: pointer; touch-action: none; }
-      .regua canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
-      .regua .rc { opacity: 0; }
-      .regua .rc.pronta { opacity: 1; }
-      .regua .janela { position: absolute; top: 0; left: 1px; right: 1px; border: 2px solid var(--bar-fg); border-radius: 3px; box-shadow: 0 0 0 1px var(--page-bg), inset 0 0 0 1px var(--page-bg); background: color-mix(in srgb, var(--page-bg) 35%, transparent); pointer-events: none; }
-      .balao { position: absolute; right: 3px; z-index: 1; min-width: 18px; height: 16px; padding: 0 4px; border: 0; border-radius: 8px; background: var(--del); color: var(--page-bg); font: 600 10px/16px var(--mono); cursor: pointer; }
-      @keyframes pulsar { from { box-shadow: 0 0 0 0 color-mix(in srgb, var(--del) 70%, transparent); } to { box-shadow: 0 0 0 7px transparent; } }
-      .pt { display: inline-block; width: 8px; height: 8px; border-radius: 50%; flex: none; }
+      /* Coluna de solo: o arquivo inteiro em pé, ao lado de todas as vistas. Três faixas: as linhas, as
+         camadas e, à direita, as quebradas (ou o nome das partes de um JSON único). */
+      .solo { position: fixed; inset: 0 auto 0 0; display: flex; flex-direction: column; width: var(--solo); padding-bottom: 24px; border-right: 1px solid var(--line); background: var(--painel); font-size: 12px; font-variant-numeric: tabular-nums; -webkit-user-select: none; user-select: none; }
+      .solo-topo { flex: none; height: 24px; }
+      :root[data-os="mac"] .solo-topo { height: 64px; }
+      .regua { flex: 1; position: relative; display: grid; grid-template-columns: 61px 113px 1fr; min-height: 0; }
+      .regua:focus-visible { outline: 0; }
+      .regua:focus-visible .nucleo { outline: 2px solid var(--accent); outline-offset: 5px; border-radius: 5px; }
+      .grad, .rotulos { position: relative; min-width: 0; }
+      .grad span { position: absolute; right: 10px; color: var(--fg2); line-height: 16px; transform: translateY(-50%); white-space: nowrap; }
+      .grad span::after, .quebrada::before { content: ""; position: absolute; top: 50%; width: 5px; border-top: 1px solid currentColor; }
+      .grad span::after { right: -9px; }
+      .nucleo { position: relative; min-height: 0; touch-action: none; }
+      .regua[data-modo="registros"] .nucleo { cursor: pointer; }
+      .nucleo svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+      .nucleo svg:first-child { border-radius: 5px; overflow: hidden; }
+      .nucleo pattern { fill: none; stroke: #fff; stroke-width: 1.1; opacity: .5; }
+      .nucleo pattern circle { fill: #fff; stroke: none; }
+      .k0 { fill: var(--rg-neutro); } .k1 { fill: var(--rg-1); } .k2 { fill: var(--rg-2); } .k3 { fill: var(--rg-3); } .k4 { fill: var(--rg-4); } .k5 { fill: var(--rg-outros); }
+      .qb, .vz, .div { fill: none; stroke: var(--painel); stroke-width: 4; stroke-linejoin: round; }
+      .vz { stroke-width: 1.5; } .div { stroke-width: 2.5; }
+      .qb.fino { stroke-width: 1.5; } .vz.fino { stroke-width: .75; }
+      .resto { fill: none; stroke: var(--fg3); stroke-width: 1.5; stroke-dasharray: 6 6; }
+      .nucleo .achados { left: -4px; overflow: visible; fill: none; stroke: var(--fg); stroke-width: 2; }
+      /* Prova do relatório: o véu apaga as camadas e fica aceso só o que a frase aponta. */
+      .foco { fill: var(--fg); }
+      .foco .veu { fill: var(--painel); opacity: .72; }
+      .regua[data-cor] g path { opacity: .2; }
+      .regua[data-cor] g :is(.qb, .vz), .regua[data-cor="1"] g :is(.k1, .t1), .regua[data-cor="2"] g :is(.k2, .t2), .regua[data-cor="3"] g :is(.k3, .t3), .regua[data-cor="4"] g :is(.k4, .t4) { opacity: 1; }
+      .regua .janela { position: absolute; top: 0; left: -3px; right: -3px; border: 2.5px solid var(--fg); border-radius: 3px; pointer-events: none; }
+      .regua:not([data-modo="registros"]) .janela { display: none; }
+      /* Vista sem linha de registro: a coluna não aponta trecho visível. */
+      body:has(:is(.rel, .estr, .exp, .tabw, #diff):not([hidden])) .regua .janela { display: none; }
+      .quebrada { position: absolute; left: 2px; max-width: calc(100% - 4px); height: 18px; padding: 0 3px 0 12px; border: 0; border-radius: 4px; background: none; color: var(--quebra); font: 600 12px/18px var(--sans); font-variant-numeric: tabular-nums; white-space: nowrap; transform: translateY(-50%); cursor: pointer; }
+      .quebrada::before { left: 1px; width: 7px; }
+      .quebrada:hover { text-decoration: underline; }
+      /* JSON único: cada parte é um botão do tamanho da camada, com o nome ao lado. */
+      .regua[data-modo="partes"] { grid-template-columns: 27px 104px 1fr; }
+      .regua[data-modo="partes"] .rotulos { margin-left: -104px; }
+      .parte { position: absolute; left: 0; right: 4px; display: flex; flex-direction: column; justify-content: center; padding: 0 0 0 113px; border: 0; background: none; color: var(--fg); font-size: 12px; line-height: 16px; text-align: left; cursor: pointer; }
+      .parte b { overflow: hidden; font-size: 12.5px; font-weight: 500; text-overflow: ellipsis; white-space: nowrap; }
+      .parte span { color: var(--fg2); }
+      .parte:hover b { text-decoration: underline; }
+      .parte:focus-visible { outline-offset: -2px; z-index: 1; }
+      .aqui { position: absolute; left: 113px; right: 4px; color: var(--quebra); font-weight: 600; transform: translateY(-50%); }
+      /* Sem arquivo: só o contorno do que vai entrar. */
+      .regua[data-modo="vazio"] .nucleo { border: 1.5px dashed color-mix(in srgb, var(--fg2) 60%, transparent); border-radius: 5px; }
+      .regua[data-modo="vazio"] svg { display: none; }
+      @keyframes lendo { from { opacity: .55; } to { opacity: 1; } }
+      .pt { display: inline-block; width: 8px; height: 8px; border-radius: 2px; flex: none; }
       .pt.c1 { background: var(--rg-1); } .pt.c2 { background: var(--rg-2); } .pt.c3 { background: var(--rg-3); }
       .pt.c4 { background: var(--rg-4); } .pt.c5 { background: var(--rg-outros); }
       .tl .nl .pt { position: absolute; left: 6px; top: 6px; }
-      .legenda { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; font-size: 12.5px; color: var(--bar-muted); }
-      .legenda code { font: 12px var(--mono); color: var(--bar-fg); }
-      .legenda ul { display: flex; flex-wrap: wrap; gap: 4px 12px; margin: 0; padding: 0; list-style: none; }
-      .legenda li { display: inline-flex; align-items: center; gap: 5px; font: 12px var(--mono); color: var(--bar-fg); }
 
-      /* Inspetor: o laudo do arquivo, ao lado da vista (⌥⌘I). Os formatos servem de legenda da régua. */
-      #legenda { display: none !important; }
+      /* Relatório de abertura: o texto no centro e a prova da frase escolhida à direita. Serifa do
+         sistema no texto corrido; mono só no que veio do arquivo. */
+      .rel { flex: 1; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); min-width: 0; min-height: 0; background: var(--win); }
+      .rel[hidden] { display: none; }
+      .rel-texto { min-width: 0; overflow: auto; padding: 30px 44px 56px 48px; font: 18px/1.58 var(--serif); }
+      .rel-texto:focus-visible { outline-offset: -3px; }
+      .rel-texto > * { max-width: 34em; }
+      .rel-texto h1 { max-width: 17.5em; margin: 0 0 14px; font: 700 32px/1.18 var(--sans); letter-spacing: -.02em; text-wrap: balance; overflow-wrap: anywhere; }
+      .rel-texto h2 { margin: 26px 0 6px; font: 600 18px/1.35 var(--sans); }
+      .rel-texto p { margin: 0 0 10px; text-wrap: pretty; overflow-wrap: anywhere; }
+      .rel-texto .nota { color: var(--fg2); font: 13px/1.5 var(--sans); }
+      .rel-texto p .dado { font: .84em/1 var(--mono); }
+      .rel-texto p.nota .dado { font-size: .95em; }
+      .trecho { padding: 1px 0; border-radius: 3px; text-decoration: underline; text-decoration-thickness: 1.5px; text-decoration-color: color-mix(in srgb, var(--fg) 45%, transparent); text-underline-offset: 4px; cursor: pointer; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+      .trecho:hover { background: var(--hover); text-decoration-color: currentColor; }
+      .trecho[aria-pressed="true"] { padding: 2px 5px; margin: 0 -2px; background: var(--forte); color: #fff; text-decoration: none; }
+      .formatos { margin: 0; padding: 0; border-top: 1px solid var(--line); font: 14px/1.4 var(--sans); list-style: none; }
+      .formatos li { border-bottom: 1px solid var(--line); }
+      .formatos .linha { display: grid; grid-template-columns: 10px minmax(0, 1fr) auto 76px 16px; align-items: center; gap: 0 8px; width: 100%; min-height: 34px; padding: 0 6px 0 0; border: 0; background: none; text-align: left; font-variant-numeric: tabular-nums; }
+      .formatos button { cursor: pointer; }
+      .formatos button:hover { background: var(--hover); }
+      .formatos button[aria-current] { background: var(--sel); }
+      .formatos button:focus-visible { outline-offset: -2px; }
+      .formatos .pt { width: 10px; height: 10px; }
+      .formatos .nome { overflow: hidden; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
+      .formatos :is(.n, .pct, .mais) { color: var(--fg2); text-align: right; }
+      .formatos .mais { padding: 8px 0; text-align: left; }
+      .formatos svg.i { color: var(--fg3); }
+      .voltar { display: inline-flex; align-items: center; gap: 4px; margin: -8px 0 12px -6px; padding: 4px 8px 4px 4px; border: 0; border-radius: 5px; background: none; color: var(--fg2); font: 13px/1.3 var(--sans); cursor: pointer; }
+      .voltar:hover { background: var(--hover); color: var(--fg); }
+      .voltar svg.i { transform: scaleX(-1); }
+      .rel-lado { display: flex; flex-direction: column; min-width: 0; min-height: 0; border-left: 1px solid var(--line); }
+      .rel-prova { display: flex; flex: 1 1 0; flex-direction: column; min-height: 0; }
+      .rel-schema { display: flex; flex: none; flex-direction: column; min-height: 0; max-height: 55%; border-bottom: 1px solid var(--line); }
+      .rel-schema[hidden], .rel-prova[hidden] { display: none; }
+      .rel:not(:has(.rel-lado > :not([hidden]))) { grid-template-columns: minmax(0, 1fr); }
+      .rel:not(:has(.rel-lado > :not([hidden]))) .rel-lado { display: none; }
+      .rel-schema header { display: flex; flex: none; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; padding: 24px 24px 6px; }
+      .rel-schema h2 { margin: 0; font: 700 18px/1.35 var(--sans); overflow-wrap: anywhere; }
+      .conf { display: flex; flex: none; gap: 6px; margin: 0; padding: 0 24px 12px; color: var(--fg2); font-size: 13.5px; }
+      .conf svg.i { margin-top: 1px; color: var(--ok); }
+      .conf.ruim, .conf.ruim svg.i { color: var(--quebra); }
+      .rel-schema pre { position: relative; flex: 0 1 auto; min-height: 60px; margin: 0; padding: 10px 0; overflow: auto; border-block: 1px solid var(--line); background: var(--painel); font: 12px/1.65 var(--mono); }
+      .rel-schema pre:focus-visible { outline-offset: -2px; }
+      .rel-schema code { display: block; width: max-content; min-width: 100%; }
+      .rel-schema code span { display: block; padding: 0 24px; }
+      .rel-schema code .on { background: color-mix(in srgb, var(--accent) 16%, transparent); font-weight: 600; }
+      .rel-schema footer { flex: none; padding: 12px 24px 16px; }
+      .rel-prova header { flex: none; padding: 26px 24px 14px; }
+      .rel-prova h2 { margin: 0; font: 700 18px/1.35 var(--sans); overflow-wrap: anywhere; }
+      .rel-prova header p { margin: 3px 0 0; color: var(--fg2); font-size: 13.5px; }
+      .rel-prova ol { flex: 0 1 auto; min-height: 0; margin: 0; padding: 0; overflow: auto; list-style: none; }
+      .rel-prova li button { display: grid; align-items: baseline; width: 100%; border: 0; background: none; text-align: left; cursor: pointer; }
+      .rel-prova li button:hover { background: var(--hover); }
+      .rel-prova li button:focus-visible { outline-offset: -2px; }
+      .rel-prova code { display: block; overflow: hidden; font: 12px/1.6 var(--mono); text-overflow: ellipsis; white-space: pre; }
+      .rel-prova mark { padding: 2px 3px; margin: 0 -1px; border-radius: 3px; background: var(--sel); color: inherit; font-weight: 600; }
+      .rel-prova .quebradas { border-top: 1px solid var(--line); }
+      .rel-prova .quebradas li { border-bottom: 1px solid var(--line); }
+      .rel-prova .quebradas button { gap: 4px; padding: 12px 24px; }
+      .rel-prova .quebradas mark { background: color-mix(in srgb, var(--quebra) 13%, transparent); color: var(--quebra); }
+      .rel-prova mark.falta { padding: 2px 6px; }
+      .rel-prova .cab { color: var(--fg2); font-size: 13.5px; }
+      .rel-prova .cab b { margin-right: 6px; color: var(--fg); font-weight: 600; }
+      .rel-prova .registros button { grid-template-columns: 5.5ch 10px minmax(0, 1fr); gap: 0 12px; padding: 4px 24px 4px 16px; }
+      .rel-prova .registros .pt { width: 10px; height: 10px; align-self: center; }
+      .rel-prova .so button { grid-template-columns: minmax(0, 1fr); padding: 4px 24px; }
+      .rel-prova .so :is(.num, .pt) { display: none; }
+      .rel-prova .num { color: var(--fg2); font: 12px/1.6 var(--mono); text-align: right; }
+      .rel-prova .registros em { color: var(--fg2); font-size: 12px; }
+      .rel-prova .itens button { grid-template-columns: minmax(6ch, 32%) minmax(0, 1fr); gap: 0 14px; padding: 5px 24px; }
+      .rel-prova .chave { overflow: hidden; font: 600 12px/1.6 var(--mono); text-overflow: ellipsis; white-space: nowrap; }
+      .rel-prova footer { flex: none; padding: 18px 24px 24px; }
+      /* Comparar: o mesmo registro nas duas versões e o pedaço do schema que mudou. */
+      .cmp .rel-texto h2.quebra { color: var(--quebra); }
+      .cmp .rel-texto h2:is(.compativel, .consertado) { color: var(--ok); }
+      .cmp .rel-texto .lk.num { padding: 0; font: inherit; font-variant-numeric: tabular-nums; text-decoration-thickness: 1.5px; text-underline-offset: 4px; }
+      .cmp details.nota { margin-top: 26px; }
+      .cmp summary { width: fit-content; cursor: pointer; }
+      .cmp details ul { margin: 6px 0 0; padding: 0; font: 12px/1.7 var(--mono); list-style: none; }
+      .rel-prova .pares { border-top: 1px solid var(--line); }
+      .pares li { padding: 10px 0; border-bottom: 1px solid var(--line); }
+      .pares b { display: block; padding: 0 24px 2px; font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums; }
+      .rel-prova .pares button { grid-template-columns: 6ch minmax(0, 1fr); gap: 0 10px; padding: 3px 24px; }
+      .pares button span, .cmp-schema dt { color: var(--fg2); font: 12.5px/1.6 var(--sans); }
+      .rel-prova .pares .antes mark, .cmp-schema .antes code { background: color-mix(in srgb, var(--quebra) 24%, transparent); }
+      .rel-prova .pares .agora mark, .cmp-schema .agora code { background: color-mix(in srgb, var(--ok) 24%, transparent); }
+      .cmp-schema { flex: none; max-height: 40%; padding: 16px 24px 0; overflow: auto; }
+      .cmp-schema h3 { margin: 0 0 6px; font: 600 14px/1.35 var(--sans); }
+      .cmp-schema dl { display: grid; grid-template-columns: 6ch minmax(0, 1fr); gap: 4px 10px; margin: 0; }
+      .cmp-schema dd { min-width: 0; margin: 0; color: var(--fg2); font-size: 12.5px; }
+      .cmp-schema dd code { width: fit-content; max-width: 100%; padding: 2px 6px; border-radius: 3px; color: var(--fg); white-space: pre-wrap; overflow-wrap: anywhere; }
+      .btn.forte { height: 30px; padding: 0 13px; background: var(--forte-btn); box-shadow: none; color: var(--forte-btn-fg); font-size: 13px; font-weight: 600; }
+      .btn.forte:hover { background: color-mix(in srgb, var(--forte-btn) 86%, var(--win)); }
+
+      /* Inspetor: o laudo do arquivo, ao lado da vista (⌥⌘I). Os formatos servem de legenda da coluna. */
       .insp { flex: none; width: 296px; overflow: auto; padding: 16px; border-left: 1px solid var(--line); background: var(--side); font-size: 12px; }
+      .insp:has(#painel-resultado:not([hidden])) { display: flex; flex-direction: column; width: 340px; }
+      .insp[hidden], .insp:has(#painel-resultado:not([hidden])) > :not(#painel-resultado) { display: none; }
+      #painel-resultado:not([hidden]) { display: flex; flex: 1; flex-direction: column; min-height: 0; }
+      #painel-resultado .ih { margin: 0; font: 700 18px/1.35 var(--sans); }
+      #painel-resultado .sub { margin: 3px 0 12px; color: var(--fg2); font-size: 13px; font-variant-numeric: tabular-nums; }
+      #painel-resultado pre { flex: 0 1 auto; min-height: 0; margin: 0 -16px; padding: 10px 16px; overflow: auto; border-block: 1px solid var(--line); background: var(--painel); font: 12px/1.65 var(--mono); }
+      #painel-resultado pre[hidden] { display: none; }
+      #painel-resultado pre:focus-visible { outline-offset: -2px; }
+      #painel-resultado .acts { flex: none; flex-wrap: wrap; margin-top: 14px; padding: 0; border: 0; }
+      #painel-resultado .acts .btn { height: 30px; }
+      #painel-resultado > .lk { margin-top: 10px; align-self: flex-start; }
       .insp .ih { margin: 0 0 6px; font-size: 13px; font-weight: 600; }
       .insp .meta { margin: 0; font: 12px/1.6 var(--mono); font-variant-numeric: tabular-nums; }
       .insp .bad { color: var(--del); font-weight: 500; }
@@ -376,22 +538,70 @@
       .empty .recent li button { padding: 0; border: 0; background: none; color: var(--accent-fg); font: inherit; cursor: pointer; }
       .empty .recent .pasta { display: none; }
       .empty .recent ul { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 14px; margin: 6px 0 0; padding: 0; list-style: none; }
-      @media (max-width: 760px) { .insp { display: none; } }
+      @media (max-width: 1040px) {
+        /* O nome do arquivo já está na aba; a busca fica com o espaço dele. */
+        :root .top { grid-template-columns: auto minmax(0, 1fr); }
+        .top .side:not(.end) { display: none; }
+        .insp, #inspetor { display: none; }
+      }
+      /* Janela estreita: fica só a coluna; linhas e quebradas aparecem na dica e para o leitor de tela. */
+      @media (max-width: 860px) {
+        :root { --solo: 92px; }
+        .regua, .regua[data-modo="partes"] { grid-template-columns: 16px 60px 1fr; }
+        .grad span, .parte b, .parte span, .aqui { display: none; }
+        .regua[data-modo="partes"] .rotulos { margin-left: -60px; }
+        .parte { padding: 0; }
+        .quebrada { left: 1px; width: 13px; padding: 0; overflow: hidden; color: transparent; }
+        .quebrada::before { border-color: var(--quebra); border-width: 2px; }
+        .seg button, :root[data-os] .seg button { padding-inline: 8px; }
+        /* O registro do resultado vai para baixo da lista, em vez de cobrir. */
+        .corpo:has(#painel-resultado:not([hidden])) { flex-direction: column; }
+        .insp:has(#painel-resultado:not([hidden])) { width: auto; max-height: 50%; border-left: 0; border-top: 1px solid var(--line); }
+      }
+      /* Sem largura para as duas colunas, a prova vai para baixo do texto. */
+      @media (max-width: 960px) {
+        .rel { grid-template: minmax(0, 1fr) minmax(0, 44%) / minmax(0, 1fr); }
+        .rel:has(.rel-schema:not([hidden])) { grid-template-rows: minmax(0, 1fr) minmax(0, 58%); }
+        .rel:not(:has(.rel-lado > :not([hidden]))) { grid-template: minmax(0, 1fr) / minmax(0, 1fr); }
+        .rel-schema header { padding: 14px 24px 6px; }
+        .rel-lado { border: 0; border-top: 1px solid var(--line-strong); }
+        .rel-texto { padding: 22px 24px 32px; font-size: 17px; }
+        /* Schema e registros rolam juntos: os dois não cabem empilhados. */
+        .rel-lado:has(.rel-schema:not([hidden])) { display: block; overflow: auto; }
+        .rel-lado:has(.rel-schema:not([hidden])) .rel-schema { max-height: none; }
+        .rel-lado:has(.rel-schema:not([hidden])) .rel-schema pre { max-height: 200px; }
+        .rel-lado:has(.rel-schema:not([hidden])) .rel-prova:not([hidden]) { display: block; }
+        .rel.cmp:has(.rel-prova:not([hidden])) { grid-template-rows: minmax(0, 1fr) minmax(0, 52%); }
+        .cmp .rel-prova { display: block; overflow: auto; }
+        .cmp .pares { overflow: visible; }
+        .cmp-schema { max-height: none; }
+        .dif .tools { padding-inline: 24px; }
+        .dif .check { margin-inline: 24px; }
+        .dif .dres { padding-inline: 24px; }
+        .rel-texto h1 { font-size: 25px; }
+        .rel-prova header { padding: 14px 24px 10px; }
+        .rel-prova footer { padding: 10px 24px 14px; }
+      }
+      @media (max-width: 680px) {
+        :root .top { grid-template-columns: minmax(0, 1fr); gap: 6px; height: auto; padding-block: 8px; }
+        .seg { justify-content: space-between; }
+        .rel-prova .pares button code { white-space: pre-wrap; overflow-wrap: anywhere; }
+      }
       @media (prefers-reduced-motion: no-preference) {
         .ib, .btn { transition: background-color .15s, color .15s; }
-        .regua .rc { transition: opacity .4s ease-out; }
-        .balao { animation: pulsar 1.2s ease-out 3; }
+        .nucleo svg:first-child { transition: opacity .3s ease-out; }
+        .regua.lendo .nucleo svg:first-child { animation: lendo 1.6s ease-in-out infinite alternate; }
       }
-      .arquivos { flex: none; display: flex; align-items: flex-end; gap: 2px; padding: 3px 8px 0; font-size: 12px; background: var(--bar-bg); border-bottom: 1px solid var(--border); overflow-x: auto; scrollbar-width: none; }
-      .arquivos [role="tablist"] { display: flex; gap: 2px; min-width: 0; }
+      .arquivos { flex: none; display: flex; align-items: flex-end; gap: 2px; padding: 6px 8px 0; font-size: 12px; background: var(--painel); border-bottom: 1px solid var(--border); overflow-x: auto; scroll-padding-right: 40px; scrollbar-width: none; }
+      .arquivos [role="tablist"] { flex: none; display: flex; gap: 2px; }
       .arquivos .arq { display: flex; align-items: center; max-width: 220px; border: 1px solid transparent; border-bottom: 0; border-radius: 6px 6px 0 0; color: var(--bar-muted); }
       .arquivos .arq:hover { background: var(--hover); }
       .arquivos .arq:has([aria-selected="true"]) { background: var(--page-bg); border-color: var(--border); color: var(--bar-fg); margin-bottom: -1px; padding-bottom: 1px; }
       .arquivos [role="tab"] { min-width: 0; padding: 5px 4px 5px 10px; border: 0; background: none; font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: pointer; }
       .arquivos [role="tab"][aria-selected="true"] { font-weight: 600; }
-      .arquivos .arq .ib { width: 22px; height: 22px; margin-right: 4px; }
+      .arquivos .arq .ib { width: 24px; height: 24px; margin-right: 4px; }
       .arquivos .arq .ib svg.i { width: 13px; height: 13px; }
-      .arquivos > .ib { margin: 0 0 3px 2px; flex: none; }
+      .arquivos > .ib { position: sticky; right: 0; margin: 0 0 3px 2px; flex: none; background: var(--painel); }
       .sem-arquivo { flex: 1; display: grid; place-content: center; justify-items: center; gap: 10px; padding: 24px; text-align: center; color: var(--bar-muted); }
       .sem-arquivo h1 { margin: 0; font-size: 18px; color: var(--bar-fg); }
       .sem-arquivo p { margin: 0; max-width: 42ch; }
@@ -428,7 +638,6 @@
       <symbol id="image" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="3" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.1-3.1a2 2 0 0 0-2.8 0L6 21"/></symbol>
       <symbol id="alert" viewBox="0 0 24 24"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></symbol>
       <symbol id="mag" viewBox="0 0 16 16" stroke-width="1.5"><circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5 14 14"/></symbol>
-      <symbol id="funnel" viewBox="0 0 16 16" stroke-width="1.5"><path d="M2.5 3h11l-4.2 5v4.5l-2.6 1.2V8z"/></symbol>
       <symbol id="side" viewBox="0 0 16 16" stroke-width="1.5"><rect x="1.75" y="2.75" width="12.5" height="10.5" rx="2"/><path d="M10 2.75v10.5"/></symbol>
       <symbol id="up16" viewBox="0 0 16 16" stroke-width="1.5"><path d="M4 10l4-4 4 4"/></symbol>
       <symbol id="down16" viewBox="0 0 16 16" stroke-width="1.5"><path d="M4 6l4 4 4-4"/></symbol>
@@ -437,27 +646,36 @@
       <symbol id="more" viewBox="0 0 16 16" stroke-width="2"><circle cx="3.5" cy="8" r=".6"/><circle cx="8" cy="8" r=".6"/><circle cx="12.5" cy="8" r=".6"/></symbol>
       <symbol id="comparar" viewBox="0 0 40 40" stroke-width="1.2"><rect x="4" y="7" width="13" height="26" rx="2.5"/><rect x="23" y="7" width="13" height="26" rx="2.5"/><path d="M8 14h5M8 19h5M27 14h5M27 19h3M27 24h5M8 24h3"/></symbol>
     </svg>
+    <aside class="solo">
+      <div class="solo-topo" data-tauri-drag-region></div>
+      <div class="regua" id="regua" data-modo="vazio"></div>
+    </aside>
+    <div class="arquivos" id="arquivos" data-tauri-drag-region>
+      <div role="tablist" id="arquivos-lista" aria-label="Arquivos abertos"></div>
+      <button class="ib" id="nova-aba" type="button" aria-keyshortcuts="Meta+T Control+T" aria-label="Nova aba"><svg class="i"><use href="#plus"/></svg></button>
+    </div>
     <header class="top" data-tauri-drag-region>
-      <div class="side" data-tauri-drag-region><div class="ttl" data-tauri-drag-region><b id="nome" data-tauri-drag-region></b><span id="meta" data-tauri-drag-region></span></div></div>
-      <div class="seg" role="tablist" id="abas" aria-label="Valores">
-          <button role="tab" aria-selected="true" aria-controls="arvore" type="button" id="aba-arvore" aria-keyshortcuts="Alt+Meta+1 Alt+Control+1" data-tecla="⌥⌘1">Árvore</button>
-          <button role="tab" aria-selected="false" aria-controls="texto" type="button" id="aba-texto" tabindex="-1" aria-keyshortcuts="Alt+Meta+2 Alt+Control+2" data-tecla="⌥⌘2">Texto</button>
-          <button role="tab" aria-selected="false" aria-controls="estrutura" type="button" id="aba-estrutura" tabindex="-1" aria-keyshortcuts="Alt+Meta+3 Alt+Control+3" data-tecla="⌥⌘3">Estrutura</button>
-          <button role="tab" aria-selected="false" aria-controls="tabela" type="button" id="aba-tabela" tabindex="-1" aria-keyshortcuts="Alt+Meta+4 Alt+Control+4" data-tecla="⌥⌘4">Tabela</button>
-          <button role="tab" aria-selected="false" aria-controls="exportar" type="button" id="aba-exportar" tabindex="-1" aria-keyshortcuts="Alt+Meta+5 Alt+Control+5" data-tecla="⌥⌘5">Exportar</button>
-          <button role="tab" aria-selected="false" aria-controls="diff" type="button" id="aba-diff" tabindex="-1" aria-keyshortcuts="Alt+Meta+6 Alt+Control+6" data-tecla="⌥⌘6">Diff</button>
+      <div class="seg" role="tablist" id="areas">
+          <button role="tab" aria-selected="false" aria-controls="conteudo" type="button" id="area-relatorio" tabindex="-1"></button>
+          <button role="tab" aria-selected="true" aria-controls="conteudo" type="button" id="area-registros"></button>
+          <button role="tab" aria-selected="false" aria-controls="conteudo" type="button" id="area-comparar" tabindex="-1" aria-keyshortcuts="Alt+Meta+6 Alt+Control+6"></button>
       </div>
+      <div class="side" data-tauri-drag-region><div class="ttl" data-tauri-drag-region><b id="nome" data-tauri-drag-region></b><span id="meta" data-tauri-drag-region></span></div></div>
       <div class="side end" data-tauri-drag-region>
         <form class="search" id="busca" role="search">
           <svg class="i" aria-hidden="true"><use href="#mag"/></svg>
-          <input type="search" autocomplete="off" spellcheck="false" aria-keyshortcuts="Meta+F Control+F" />
-          <span class="info" role="status" aria-live="polite"></span>
+          <button class="modo" type="button" data-modo-campo></button>
+          <input type="search" autocomplete="off" spellcheck="false" aria-keyshortcuts="Meta+F Control+F Meta+J Control+J" />
+          <datalist id="filtros-salvos"></datalist>
+          <span class="info" data-info="texto" role="status" aria-live="polite"></span>
+          <span class="info" data-info="jq"></span>
+          <button class="ib alt so-jq" type="button" data-salvar aria-pressed="false" disabled>★</button>
+          <button class="ib alt so-jq" type="button" data-anonimizar aria-pressed="false">anon</button>
           <button class="ib alt" type="button" data-caixa aria-pressed="false">Aa</button>
           <button class="ib alt" type="button" data-regex aria-pressed="false">.*</button>
           <button class="ib" type="button" data-anterior aria-keyshortcuts="Meta+Shift+G Control+Shift+G" disabled><svg class="i"><use href="#up16"/></svg></button>
           <button class="ib" type="button" data-proximo aria-keyshortcuts="Meta+G Control+G" disabled><svg class="i"><use href="#down16"/></svg></button>
         </form>
-        <button class="ib" id="jq" type="button" aria-pressed="false" aria-keyshortcuts="Meta+J Control+J"><svg class="i"><use href="#funnel"/></svg></button>
         <button class="ib" id="inspetor" type="button" aria-pressed="true" aria-controls="painel" aria-keyshortcuts="Alt+Meta+I Alt+Control+I"><svg class="i"><use href="#side"/></svg></button>
         <button class="ib" id="mais" type="button" aria-haspopup="menu" aria-controls="acoes"><svg class="i"><use href="#more"/></svg></button>
       </div>
@@ -468,10 +686,6 @@
       <button type="button" role="menuitem" tabindex="-1" id="ir-menu"></button>
       <button type="button" role="menuitem" tabindex="-1" id="tema"></button>
     </div>
-    <div class="arquivos" id="arquivos">
-      <div role="tablist" id="arquivos-lista" aria-label="Arquivos abertos"></div>
-      <button class="ib" id="nova-aba" type="button" aria-keyshortcuts="Meta+T Control+T" aria-label="Nova aba"><svg class="i"><use href="#plus"/></svg></button>
-    </div>
     <section class="sem-arquivo" id="sem-arquivo" role="tabpanel" hidden>
       <svg class="i" style="width:32px;height:32px" aria-hidden="true"><use href="#braces"/></svg>
       <h1 id="sem-arquivo-titulo"></h1>
@@ -481,23 +695,30 @@
     </section>
     <div class="soltar" id="soltar" hidden></div>
     <main id="area" role="tabpanel">
-      <form class="scope" id="consulta" hidden>
-        <div class="chip">
-          <svg class="i" aria-hidden="true"><use href="#funnel"/></svg>
-          <input type="text" autocomplete="off" spellcheck="false" list="filtros-salvos" aria-keyshortcuts="Meta+J Control+J" />
-          <datalist id="filtros-salvos"></datalist>
-          <button class="ib alt" type="button" data-salvar aria-pressed="false" disabled>★</button>
-          <button class="ib alt" type="button" data-anonimizar aria-pressed="false">anon</button>
-          <button class="ib" type="button" id="consulta-fechar"><svg class="i"><use href="#x16"/></svg></button>
+      <div class="vistas" id="vistas">
+        <div role="tablist" id="vistas-relatorio" hidden>
+          <button role="tab" aria-selected="false" aria-controls="relatorio" type="button" id="aba-resumo" tabindex="-1" aria-keyshortcuts="Alt+Meta+0 Alt+Control+0" data-tecla="⌥⌘0"></button>
+          <button role="tab" aria-selected="false" aria-controls="estrutura" type="button" id="aba-estrutura" tabindex="-1" aria-keyshortcuts="Alt+Meta+3 Alt+Control+3" data-tecla="⌥⌘3"></button>
+          <button role="tab" aria-selected="false" aria-controls="exportar" type="button" id="aba-exportar" tabindex="-1" aria-keyshortcuts="Alt+Meta+5 Alt+Control+5" data-tecla="⌥⌘5"></button>
         </div>
-        <span class="info" role="status" aria-live="polite"></span>
+        <div role="tablist" id="vistas-registros" hidden>
+          <button role="tab" aria-selected="false" aria-controls="tabela-vista" type="button" id="aba-tabela" tabindex="-1" aria-keyshortcuts="Alt+Meta+4 Alt+Control+4" data-tecla="⌥⌘4"></button>
+          <button role="tab" aria-selected="false" aria-controls="arvore" type="button" id="aba-arvore" tabindex="-1" aria-keyshortcuts="Alt+Meta+1 Alt+Control+1" data-tecla="⌥⌘1"></button>
+          <button role="tab" aria-selected="false" aria-controls="texto" type="button" id="aba-texto" tabindex="-1" aria-keyshortcuts="Alt+Meta+2 Alt+Control+2" data-tecla="⌥⌘2"></button>
+        </div>
+      </div>
+      <section class="cabres" id="consulta" hidden>
+        <div class="cabres-txt">
+          <h2></h2>
+          <p><span class="sub"></span> <button class="lk" type="button" data-filtro></button></p>
+          <p class="info" role="status" aria-live="polite"></p>
+        </div>
         <button class="btn" type="button" data-cancelar hidden></button>
         <button class="btn" type="button" data-voltar hidden></button>
-        <button class="lk" type="button" id="salvar-como-abrir"></button>
-      </form>
+        <button class="btn" type="button" id="salvar-como-abrir"></button>
+      </section>
       <div class="corpo">
       <div class="pane" id="conteudo">
-        <div class="legenda" id="legenda" hidden></div>
         <div class="vista">
         <div class="tree" id="arvore" role="tree" tabindex="0" aria-label="Valores do arquivo">
           <div class="rows" id="linhas" role="presentation"></div>
@@ -524,15 +745,16 @@
             <div class="alto"></div>
           </div>
         </div>
+        <section class="rel" id="relatorio" hidden></section>
         <section class="tree exp" id="exportar" tabindex="-1" aria-label="Exportar a estrutura como Zod ou JSON Schema" hidden></section>
         <section class="tree exp dif" id="diff" tabindex="-1" aria-label="Comparar dois arquivos abertos" hidden></section>
-        <div class="regua" id="regua" role="slider" tabindex="0" aria-orientation="vertical" aria-valuemin="1" hidden></div>
         </div>
         <section class="detalhe" id="detalhe" aria-label="Valor selecionado" aria-live="polite" hidden></section>
       </div>
       <aside class="insp" id="painel" aria-labelledby="painel-titulo">
         <h2 class="ih" id="painel-titulo"></h2>
         <p class="meta" id="painel-meta" role="status" aria-live="polite"></p>
+        <section id="painel-resultado" hidden></section>
         <section id="painel-laudo" aria-live="polite"></section>
         <footer class="pf"><label for="painel-pref" id="painel-rotulo">Ao abrir um arquivo</label><select id="painel-pref"></select></footer>
       </aside>

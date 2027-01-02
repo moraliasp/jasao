@@ -1,14 +1,14 @@
 #![no_main]
 //! Arquivo qualquer: a régua (inválidas marcadas como na árvore, variantes pintadas pelo
 //! discriminador escolhido) não entra em pânico; inválida continua inválida, as cores ficam em
-//! `NEUTRO..=OUTROS`, a contagem de cada cor da legenda bate, e baldes e janela batem com as
-//! marcas. Entrada: [nº de baldes, início da janela, tamanho da janela, arquivo…].
+//! `NEUTRO..=OUTROS`, a contagem de cada cor da legenda bate, e camadas e janela batem com as
+//! marcas. Entrada: [nº de faixas, início da janela, tamanho da janela, arquivo…].
 
 use std::sync::atomic::{AtomicBool, Ordering::Relaxed};
 
 use libfuzzer_sys::fuzz_target;
 use nucleo::arvore::Tipo;
-use nucleo::regua::{INVALIDA, OUTROS, baldes, colorir, escolher, janela, legenda, marcas};
+use nucleo::regua::{INVALIDA, OUTROS, camadas, colorir, escolher, janela, legenda, marcas, partes};
 use nucleo::{ArquivoLinhas, Arvore, estrutura};
 
 fuzz_target!(|entrada: &[u8]| {
@@ -54,16 +54,21 @@ fuzz_target!(|entrada: &[u8]| {
         assert!(c == INVALIDA || c <= OUTROS);
     }
 
-    let b = baldes(&m, *k as usize);
-    assert_eq!(b.cores.len(), (*k as usize).min(n));
-    assert!(b.cores.iter().all(|&c| c <= OUTROS));
+    let b = camadas(&m, *k as usize);
+    assert_eq!(b.faixas.len(), (*k as usize).min(n));
     let ruins: usize = b.invalidas.iter().map(|x| x.1).sum();
-    if !b.cores.is_empty() {
+    if !b.faixas.is_empty() {
         assert_eq!(ruins, invalidas.iter().filter(|&&x| x).count());
+        let validas: u32 = b.faixas.iter().flatten().sum();
+        assert_eq!(validas as usize + ruins, n);
     }
     for &(_, _, primeira) in &b.invalidas {
         assert!(invalidas[primeira]);
     }
+    let p = partes(a.arquivo(), &nao).unwrap();
+    assert!(p.partes.len() <= 60);
+    assert!(p.partes.iter().all(|p| (p.linha as usize) < n));
+    assert!(p.partes.iter().map(|p| p.bytes).sum::<u64>() + p.resto <= dados.len() as u64);
     let j = janela(&m, *ini as usize, *qtd as usize);
     assert_eq!(
         j,

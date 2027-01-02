@@ -542,7 +542,7 @@ impl Resumo {
     }
 
     /// Registra um registro já validado (`evs` sobre os bytes `b`).
-    fn registrar(&mut self, evs: &[Ev], b: &[u8], linha: u64) {
+    pub(crate) fn registrar(&mut self, evs: &[Ev], b: &[u8], linha: u64) {
         self.raiz.presenca += 1;
         if evs[0] == Ev::Obj {
             self.candidatos_do_topo(evs, b, linha);

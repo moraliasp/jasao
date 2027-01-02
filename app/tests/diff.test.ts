@@ -1,46 +1,20 @@
 // Modo Diff, desenho puro (roda com `node --test`): a classe vem do núcleo e não é recalculada aqui.
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { agrupar, htmlEstrutura, htmlValores, lerRegistros, mesmoArquivo, travarPar, type DiffArquivos, type DiffEstrutura } from "../src/diff.ts";
+import { htmlValores, itemMudanca, lerRegistros, mesmoArquivo, travarPar, type DiffArquivos } from "../src/diff.ts";
 import { t } from "../src/i18n.ts";
 
 const x = t.diff;
 const fmt = (n: number) => String(n);
 
-const est: DiffEstrutura = {
-  mudancas: [
-    { caminho: ".a", regra: "campo_removido", classe: "quebra", antes: [3, 3], depois: [0, 2] },
-    { caminho: ".b", regra: "campo_novo_opcional", classe: "compativel", antes: [0, 3], depois: [1, 2] },
-    // Classe vem pronta: uma regra "de compatível" marcada quebra fica em quebra.
-    { caminho: ".c", regra: "tipo_alargado", classe: "quebra", antes: [3, 3], depois: [2, 2], tipos: [["número"], ["número", "texto"]] },
-    { caminho: ".<x>", regra: "variante_nova", classe: "compativel", antes: [0, 3], depois: [1, 2], variante: "<b>" },
-  ],
-  iguais: [".", ".d"],
-  invalidas: [0, 0],
-};
-
-test("agrupa pela classe do núcleo, na ordem recebida", () => {
-  const g = agrupar(est);
-  assert.deepEqual(g.quebra.map((m) => m.caminho), [".a", ".c"]);
-  assert.deepEqual(g.compativel.map((m) => m.caminho), [".b", ".<x>"]);
-  assert.deepEqual(g.igual, [".", ".d"]);
-});
-
-test("estrutura: resumo conta grupos, itens mostram regra, evidência e escapam HTML", () => {
-  const h = htmlEstrutura(est, x, fmt);
-  assert.equal(h.resumo, x.resumoEstrutura("2", "2", "2"));
-  const ordem = ["dg-quebra", "dg-compativel", "dg-igual"].map((id) => h.html.indexOf(id));
-  assert.ok(ordem.every((i, k) => i >= 0 && (k === 0 || i > ordem[k - 1])), "grupos na ordem quebra, compatível, igual");
-  assert.ok(h.html.includes(`<code>.a</code> <b>${x.regras.campo_removido}</b> <span class="dev">${x.evidencia("3", "3")} → ${x.evidencia("0", "2")}</span>`));
-  assert.match(h.html, /número → número \| texto/);
-  assert.ok(!h.html.includes("<b><b>") && !h.html.includes(".<x>"), "caminho e variante escapados");
-  assert.ok(h.html.includes("&lt;b>"));
-});
-
-test("estrutura: sem mudança diz que é igual; grupo vazio some; inválidas no resumo", () => {
-  const h = htmlEstrutura({ mudancas: [], iguais: ["."], invalidas: [1, 0] }, x, fmt);
-  assert.equal(h.resumo, `${x.semMudanca} ${x.invalidas("1", "0")}`);
-  assert.ok(!h.html.includes("dg-quebra") && h.html.includes("dg-igual"));
+test("mudança da linha do tempo: regra, tipos, evidência e HTML escapado", () => {
+  const m = { caminho: ".<x>", regra: "tipo_alargado", classe: "quebra", antes: [3, 3], depois: [2, 2], tipos: [["número"], ["número", "texto"]] } as const;
+  const h = itemMudanca(structuredClone(m) as never, x, fmt);
+  assert.ok(h.includes(`<code>.&lt;x></code> <b>${x.regras.tipo_alargado}</b>`) && !h.includes(".<x>"));
+  assert.match(h, /número → número \| texto/);
+  assert.ok(h.includes(`${x.evidencia("3", "3")} → ${x.evidencia("2", "2")}`));
+  const v = itemMudanca({ caminho: ".t", regra: "variante_nova", classe: "quebra", antes: [0, 3], depois: [1, 2], variante: "<b>" }, x, fmt);
+  assert.ok(v.includes("<code>&lt;b></code>"));
 });
 
 const vazio: DiffArquivos = {
@@ -89,11 +63,6 @@ test("valores: só inválidos ou só grandes não dizem que é igual", () => {
   assert.equal(inv.resumo, x.resumoValores("1", "0", "0", "0", "1"));
   const gr = htmlValores({ ...vazio, iguais: 1, grandes: 2 }, x, fmt);
   assert.equal(gr.resumo, `${x.resumoValores("1", "0", "0", "0", "0")} ${x.grandes("2")}`);
-});
-
-test("estrutura: caminho igual hostil sai escapado", () => {
-  const h = htmlEstrutura({ mudancas: [], iguais: [".<x>"], invalidas: [0, 0] }, x, fmt);
-  assert.ok(h.html.includes("<code>.&lt;x></code>") && !h.html.includes(".<x>"));
 });
 
 test("Antes e Depois: mesmo doc ou mesmo caminho em duas abas é o mesmo arquivo", () => {

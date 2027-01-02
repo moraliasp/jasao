@@ -1,0 +1,113 @@
+{
+  "valor": "mensagem",
+  "registros": 230,
+  "campos": [
+    {
+      "caminho": ".momento",
+      "indice": 92,
+      "exclusivo": false,
+      "regular": true,
+      "tipo": "texto",
+      "inteiro": false,
+      "extremos": null,
+      "valores": []
+    },
+    {
+      "caminho": ".de",
+      "indice": 115,
+      "exclusivo": true,
+      "regular": true,
+      "tipo": "texto",
+      "inteiro": false,
+      "extremos": null,
+      "valores": []
+    },
+    {
+      "caminho": ".canal",
+      "indice": 116,
+      "exclusivo": true,
+      "regular": true,
+      "tipo": "texto",
+      "inteiro": false,
+      "extremos": null,
+      "valores": [
+        [
+          "\"chat\"",
+          77
+        ],
+        [
+          "\"e-mail\"",
+          77
+        ],
+        [
+          "\"telefone\"",
+          76
+        ]
+      ]
+    },
+    {
+      "caminho": ".texto",
+      "indice": 117,
+      "exclusivo": true,
+      "regular": true,
+      "tipo": "texto",
+      "inteiro": false,
+      "extremos": null,
+      "valores": []
+    },
+    {
+      "caminho": ".lida",
+      "indice": 118,
+      "exclusivo": true,
+      "regular": true,
+      "tipo": "booleano",
+      "inteiro": false,
+      "extremos": null,
+      "valores": [
+        [
+          "false",
+          176
+        ],
+        [
+          "true",
+          54
+        ]
+      ]
+    }
+  ],
+  "campos_mais": 0,
+  "segredos": {
+    "itens": [],
+    "mais": 0
+  },
+  "tipos_mistos": {
+    "itens": [],
+    "mais": 0
+  },
+  "numeros_como_texto": {
+    "itens": [],
+    "mais": 0
+  },
+  "datas_fora_iso": {
+    "itens": [],
+    "mais": 0
+  },
+  "quase_sempre": {
+    "itens": [],
+    "mais": 0
+  },
+  "nulos": {
+    "itens": [],
+    "mais": 0
+  },
+  "codigo": {
+    "zod": "import { z } from \"zod\";\n\nexport const Mensagem = z.object({\n  tipo: z.literal(\"mensagem\"),\n  momento: z.string(),\n  de: z.string(),\n  canal: z.string(),\n  texto: z.string(),\n  lida: z.boolean(),\n  anexos: z.array(z.string()),\n});\n\nexport type Mensagem = z.infer<typeof Mensagem>;\n",
+    "schema": "{\n  \"$schema\": \"https://json-schema.org/draft/2020-12/schema\",\n  \"title\": \"Mensagem\",\n  \"type\": \"object\",\n  \"properties\": {\n    \"tipo\": {\n      \"const\": \"mensagem\"\n    },\n    \"momento\": {\n      \"type\": \"string\"\n    },\n    \"de\": {\n      \"type\": \"string\"\n    },\n    \"canal\": {\n      \"type\": \"string\"\n    },\n    \"texto\": {\n      \"type\": \"string\"\n    },\n    \"lida\": {\n      \"type\": \"boolean\"\n    },\n    \"anexos\": {\n      \"type\": \"array\",\n      \"items\": {\n        \"type\": \"string\"\n      }\n    }\n  },\n  \"required\": [\"tipo\", \"momento\", \"de\", \"canal\", \"texto\", \"lida\", \"anexos\"]\n}\n",
+    "ts": "export type Mensagem = {\n  tipo: \"mensagem\";\n  momento: string;\n  de: string;\n  canal: string;\n  texto: string;\n  lida: boolean;\n  anexos: Array<string>;\n};\n"
+  },
+  "conferencia": {
+    "passam": 230,
+    "falham": 0,
+    "recusados": 0
+  }
+}
