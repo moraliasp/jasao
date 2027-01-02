@@ -16,8 +16,8 @@ Rascunho para o App Store Connect. Revisar antes de enviar. Limites da Apple ent
 
 ## Texto promocional (170)
 
-- **pt-BR:** Abra JSON e JSONL de gigabytes sem travar e entenda o arquivo: estrutura real, diff que diz o que quebra e schema Zod/JSON Schema já validado.
-- **en-US:** Open multi-gigabyte JSON and JSONL without freezing, and understand the file: real structure, a diff that tells what breaks, and a validated Zod/JSON Schema.
+- **pt-BR:** Abra JSON e JSONL de gigabytes sem travar e leia um relatório do arquivo: formatos misturados, linhas quebradas e o motivo, com a prova ao lado de cada frase.
+- **en-US:** Open multi-gigabyte JSON and JSONL without freezing and read a report on the file: mixed formats, broken lines and why, with the evidence beside each sentence.
 
 ## Palavras-chave (100, separadas por vírgula, sem espaço)
 
@@ -29,6 +29,11 @@ Rascunho para o App Store Connect. Revisar antes de enviar. Limites da Apple ent
 ### pt-BR
 
 O Jasão abre arquivos JSON e JSONL de qualquer tamanho, de kilobytes a gigabytes, sem travar. É gratuito, somente leitura e nada sai da sua máquina.
+
+RELATÓRIO
+• Ao abrir, o Jasão escreve o que encontrou: quantos formatos o arquivo mistura, que linhas quebraram e por quê, o que destoa.
+• Cada frase tem prova: clique e veja as linhas que a sustentam.
+• Uma coluna lateral mostra onde cada formato aparece, do começo ao fim do arquivo.
 
 ABRIR
 • Arquivos enormes abrem na hora: o arquivo fica mapeado e a tela lê só o que está visível.
@@ -43,7 +48,7 @@ VER
 • Máscara de segredos ligada por padrão.
 
 ACHAR
-• Busca por texto ou regex no arquivo inteiro.
+• Um campo só para busca por texto, regex e jq, no arquivo inteiro.
 • Consulta jq ao vivo, com exportação em JSONL ou CSV.
 • Copiar caminho em jq, JSONPath, JSON Pointer e JavaScript.
 
@@ -61,6 +66,11 @@ Código aberto (MIT): github.com/moraliasp/jasao
 
 Jasão opens JSON and JSONL files of any size, from kilobytes to gigabytes, without freezing. It is free, read-only, and nothing leaves your Mac.
 
+REPORT
+• When you open a file, Jasão writes down what it found: how many formats are mixed, which lines are broken and why, what stands out.
+• Every sentence has evidence: click it to see the lines behind it.
+• A side column shows where each format appears, from the first line to the last.
+
 OPEN
 • Huge files open instantly: the file is memory-mapped and the screen reads only what is visible.
 • Streams .gz and .zst; also opens MessagePack, CBOR, BSON, YAML and TOML.
@@ -74,7 +84,7 @@ VIEW
 • Secret masking on by default.
 
 FIND
-• Text or regex search across the whole file.
+• One field for text, regex and jq, across the whole file.
 • Live jq queries, exportable as JSONL or CSV.
 • Copy paths as jq, JSONPath, JSON Pointer and JavaScript.
 
@@ -88,11 +98,29 @@ The open file is never modified. "Save as" always writes a new file, masked by d
 
 Open source (MIT): github.com/moraliasp/jasao
 
+## Novidades da versão 1.1.0 (4000)
+
+Só vale se a 1.0.0 já tiver sido publicada; na primeira versão da loja este campo não aparece.
+
+- **pt-BR:**
+  > Interface nova. Ao abrir um arquivo, o Jasão escreve um relatório do que encontrou, e cada frase mostra as linhas que a provam.
+  > • Coluna lateral com os formatos do arquivo, do começo ao fim.
+  > • Três áreas: Relatório, Registros e Comparar.
+  > • Busca por texto, regex e jq num campo só.
+  > • Comparar duas versões agora também se lê como relatório.
+- **en-US:**
+  > New interface. When you open a file, Jasão writes a report on what it found, and every sentence shows the lines that prove it.
+  > • A side column with the file's formats, from start to end.
+  > • Three areas: Report, Records and Compare.
+  > • Text, regex and jq search in a single field.
+  > • Comparing two versions now reads as a report too.
+
 ## Notas para a revisão da Apple (App Review Information)
 
 > Jasão is a read-only JSON/JSONL viewer. No account or login. To test: File › Open… any .json/.jsonl file, or launch with no file to see the bundled examples. Network is used only when the user chooses File › Open URL…. The app has no in-app purchases, ads or analytics.
 
 ## Capturas de tela
 
-Mac: 1 a 10 imagens em 1280×800, 1440×900, 2560×1600 ou 2880×1800 (16:10). Sugestão: árvore,
-tabela, estrutura, diff e exportar schema, com os exemplos embutidos (sem dado real de ninguém).
+Mac: 1 a 10 imagens em 1280×800, 1440×900, 2560×1600 ou 2880×1800 (16:10). Da 1.1.0: relatório,
+registros, estrutura, exportar e comparar, com os exemplos embutidos (sem dado real de ninguém). As de 02/01/2027 (2880×1800,
+em pt e en) saem em `target/app-store/capturas/`, fora do git.
